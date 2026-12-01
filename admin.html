@@ -671,6 +671,21 @@
             border-radius: 50px;
         }
 
+        .photo-tagwrap { display: inline-flex; align-items: center; gap: 0.3rem; }
+
+        /* switches Before <-> After if a photo was labelled wrongly */
+        .photo-swap {
+            background: none;
+            border: none;
+            color: #a17b7b;
+            cursor: pointer;
+            font-size: 0.7rem;
+            padding: 0.15rem 0.25rem;
+            border-radius: 6px;
+        }
+        .photo-swap:hover:not(:disabled) { color: #6B1D1D; background: rgba(201,164,99,0.2); }
+        .photo-swap:disabled { opacity: 0.4; cursor: default; }
+
         .photo-tag.before { background: rgba(201,164,99,0.25); color: #8a6a2b; }
         .photo-tag.after { background: rgba(76,150,90,0.18); color: #3f7a4c; }
 
@@ -831,6 +846,30 @@
         }
 
         .cp-textarea textarea:focus { outline: none; }
+
+        /* A drag bar under the box, to make it taller by hand. Custom rather than the browser's
+           own resize corner, because iPads don't show one on text boxes. */
+        .cp-textarea-grip {
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: ns-resize;
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        .cp-textarea-grip::before {
+            content: "";
+            width: 56px;
+            height: 5px;
+            border-radius: 3px;
+            background: rgba(58,13,13,0.22);
+            transition: background 0.15s ease;
+        }
+        .cp-textarea-grip:hover::before,
+        .cp-textarea-grip:active::before { background: rgba(201,164,99,0.9); }
+        .consent-paper.readonly .cp-textarea-grip { display: none; }
         .cp-hint { font-size: 0.72rem; color: #8a6a54; font-style: italic; margin-top: 0.2rem; }
 
         .cp-info {
@@ -1112,7 +1151,7 @@
         .consent-paper.readonly .cp-sig-clear { display: none; }
 
         @media print {
-            .sidebar, .mobile-topbar, .topbar, .consent-actions, .sidebar-overlay { display: none !important; }
+            .sidebar, .mobile-topbar, .topbar, .consent-actions, .sidebar-overlay, .cp-textarea-grip { display: none !important; }
             .main-content { padding: 0 !important; max-width: none !important; }
             #admin-shell.active { display: block !important; }
             .consent-paper { box-shadow: none; border: none; max-width: none; padding: 0; }
@@ -3039,7 +3078,7 @@
                 } else if (sec.t === 'row') {
                     html += `<div class="cp-row">${sec.fields.map(f => fieldHtml(f.k, f.label, d[f.k])).join('')}</div>`;
                 } else if (sec.t === 'textarea') {
-                    html += `<div class="cp-textarea"><label>${escapeHtml(sec.label)}</label><textarea data-ck="${sec.k}">${escapeHtml(d[sec.k] || '')}</textarea>${sec.hint ? `<div class="cp-hint">${escapeHtml(sec.hint)}</div>` : ''}</div>`;
+                    html += `<div class="cp-textarea"><label>${escapeHtml(sec.label)}</label><textarea data-ck="${sec.k}">${escapeHtml(d[sec.k] || '')}</textarea><div class="cp-textarea-grip" title="Drag to make the box taller"></div>${sec.hint ? `<div class="cp-hint">${escapeHtml(sec.hint)}</div>` : ''}</div>`;
                 } else if (sec.t === 'info') {
                     html += `<div class="cp-info${sec.warn ? ' cp-warn' : ''}">${sec.title ? `<h4>${escapeHtml(sec.title)}</h4>` : ''}${sec.html}</div>`;
                 } else if (sec.t === 'checktitle') {
@@ -3446,12 +3485,48 @@
         // Long-text boxes in the forms (Treatment Notes, Patient Goals...) grow as she
         // types, so nothing is ever hidden behind a scrollbar - on screen, when a saved
         // form is reopened, and on the printed page.
-        function autosizeTextarea(el) {
+        // How tall the box must be to show all its text
+        function textareaContentHeight(el) {
             const cs = getComputedStyle(el);
             const padding = cs.boxSizing === 'border-box' ? 0 : parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
             el.style.height = 'auto';
-            el.style.height = (el.scrollHeight - padding) + 'px';
+            return el.scrollHeight - padding;
         }
+
+        // Fits the text, but never shrinks below a height she has dragged the box to
+        function autosizeTextarea(el) {
+            el.style.height = Math.max(textareaContentHeight(el), el._manualHeight || 0) + 'px';
+        }
+
+        // Dragging the bar under a box makes it taller (finger, Apple Pencil or mouse). It can be
+        // made as tall as she likes but never shorter than its text, so nothing gets hidden.
+        consentPaper.addEventListener('pointerdown', e => {
+            const grip = e.target.closest && e.target.closest('.cp-textarea-grip');
+            if (!grip) return;
+            const box = grip.parentElement.querySelector('textarea');
+            if (!box) return;
+            e.preventDefault();
+
+            const startY = e.clientY;
+            const startH = box.offsetHeight;
+            const minH = textareaContentHeight(box);
+            box.style.height = startH + 'px';
+            grip.setPointerCapture(e.pointerId);
+
+            const move = ev => {
+                const h = Math.max(minH, startH + (ev.clientY - startY));
+                box.style.height = h + 'px';
+                box._manualHeight = h;
+            };
+            const stop = () => {
+                grip.removeEventListener('pointermove', move);
+                grip.removeEventListener('pointerup', stop);
+                grip.removeEventListener('pointercancel', stop);
+            };
+            grip.addEventListener('pointermove', move);
+            grip.addEventListener('pointerup', stop);
+            grip.addEventListener('pointercancel', stop);
+        });
 
         function autosizeTextareas() {
             consentPaper.querySelectorAll('.cp-textarea textarea').forEach(autosizeTextarea);
@@ -4222,7 +4297,10 @@
                 <div class="photo-card">
                     <img src="${urlFor[p.path] || ''}" alt="${p.kind}" data-full="${urlFor[p.path] || ''}">
                     <div class="photo-meta">
-                        <span class="photo-tag ${p.kind}">${p.kind}</span>
+                        <span class="photo-tagwrap">
+                            <span class="photo-tag ${p.kind}">${p.kind}</span>
+                            <button class="photo-swap" data-swap-id="${p.id}" data-swap-kind="${p.kind}" title="Wrong label? Switch to ${p.kind === 'before' ? 'after' : 'before'}"><i class="fa-solid fa-right-left"></i></button>
+                        </span>
                         <span class="photo-date">${formatDate(p.created_at.slice(0, 10))}</span>
                         <button class="photo-del" data-photo-id="${p.id}" data-photo-path="${escapeAttr(p.path)}" title="Delete">&times;</button>
                     </div>
@@ -4233,6 +4311,10 @@
                     document.getElementById('photo-viewer-img').src = img.dataset.full;
                     document.getElementById('photo-viewer').classList.add('active');
                 });
+            });
+
+            photoGrid.querySelectorAll('[data-swap-id]').forEach(btn => {
+                btn.addEventListener('click', () => swapPhotoKind(btn, btn.dataset.swapId, btn.dataset.swapKind));
             });
 
             photoGrid.querySelectorAll('[data-photo-id]').forEach(btn => {
@@ -4279,6 +4361,20 @@
             photoInput.value = '';
             loadClientPhotos(currentClientName);
         });
+
+        // Fixes a photo that was filed under the wrong label. Only the label changes (the file
+        // stays where it is), and pressing again switches it back, so there is no confirmation.
+        async function swapPhotoKind(btn, id, current) {
+            const next = current === 'before' ? 'after' : 'before';
+            btn.disabled = true;
+            const { error } = await supabaseClient.from('client_photos').update({ kind: next }).eq('id', id);
+            if (error) {
+                btn.disabled = false;
+                photoError(error.message);
+                return;
+            }
+            loadClientPhotos(currentClientName);
+        }
 
         async function deletePhoto(id, path) {
             if (!confirm('Delete this photo? This cannot be undone.')) return;
