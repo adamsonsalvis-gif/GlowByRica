@@ -941,6 +941,154 @@
 
             header:has(nav.mobile-open)::after { display: none; }
         }
+
+        /* Desktop: the header bar, its soft bottom fade and the open Services dropdown are drawn as
+           ONE shape - header::before. It has a single colour (the bar's, which fades with scroll via
+           --p / --min) and a mask that is the UNION of three pieces: the bar, a 16px fading strip
+           under it, and (when open) a block under the Services link. One layer means there is no
+           overlap to line up, so there can be no seam, no darker band and no mismatch.
+           The mask's numbers come from the small script after the header: --hdr-h (bar height),
+           --dd-l / --dd-w / --dd-h (where the dropdown sits and how tall it is). Opening grows the
+           third piece from nothing to --dd-h, so the dropdown slides down; the links are revealed
+           with a matching clip-path. The words themselves sit above this layer and are never faded.
+           The blur is dropped here: a blur plus a mask on one element is unreliable in Safari, and
+           the desktop bar is only slightly see-through anyway. Phones keep their own merged menu. */
+        @media (min-width: 769px) {
+            /* The dropdown block is built from pieces so that its left, right and bottom edges
+               (and corners) fade softly, like the bar's own bottom edge: a solid centre, a fading
+               strip on each side and underneath, and four rounded fading corners. --f is the fade width. */
+            header::before {
+                --f: 6px;
+                --fs: 6px;
+                inset: 0 0 calc(-1 * (var(--dd-h, 0px) + 16px)) 0;
+                -webkit-backdrop-filter: none;
+                backdrop-filter: none;
+                -webkit-mask-image:
+                    linear-gradient(#000, #000),
+                    linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.6) 30%, rgba(0,0,0,0.22) 65%, rgba(0,0,0,0) 100%),
+                    linear-gradient(#000, #000),
+                    linear-gradient(to right, transparent, #000),
+                    linear-gradient(to left, transparent, #000),
+                    linear-gradient(to bottom, #000, transparent),
+                    radial-gradient(ellipse var(--fs) var(--f) at 100% 0, #000 0%, transparent 100%),
+                    radial-gradient(ellipse var(--fs) var(--f) at 0 0, #000 0%, transparent 100%);
+                mask-image:
+                    linear-gradient(#000, #000),
+                    linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.6) 30%, rgba(0,0,0,0.22) 65%, rgba(0,0,0,0) 100%),
+                    linear-gradient(#000, #000),
+                    linear-gradient(to right, transparent, #000),
+                    linear-gradient(to left, transparent, #000),
+                    linear-gradient(to bottom, #000, transparent),
+                    radial-gradient(ellipse var(--fs) var(--f) at 100% 0, #000 0%, transparent 100%),
+                    radial-gradient(ellipse var(--fs) var(--f) at 0 0, #000 0%, transparent 100%);
+                -webkit-mask-repeat: no-repeat;
+                mask-repeat: no-repeat;
+                -webkit-mask-position:
+                    0 0,
+                    0 var(--hdr-h, 0px),
+                    calc(var(--dd-l, 0px) + var(--fs)) var(--hdr-h, 0px),
+                    var(--dd-l, 0px) var(--hdr-h, 0px),
+                    calc(var(--dd-l, 0px) + var(--dd-w, 0px) - var(--fs)) var(--hdr-h, 0px),
+                    calc(var(--dd-l, 0px) + var(--fs)) var(--hdr-h, 0px),
+                    var(--dd-l, 0px) var(--hdr-h, 0px),
+                    calc(var(--dd-l, 0px) + var(--dd-w, 0px) - var(--fs)) var(--hdr-h, 0px);
+                mask-position:
+                    0 0,
+                    0 var(--hdr-h, 0px),
+                    calc(var(--dd-l, 0px) + var(--fs)) var(--hdr-h, 0px),
+                    var(--dd-l, 0px) var(--hdr-h, 0px),
+                    calc(var(--dd-l, 0px) + var(--dd-w, 0px) - var(--fs)) var(--hdr-h, 0px),
+                    calc(var(--dd-l, 0px) + var(--fs)) var(--hdr-h, 0px),
+                    var(--dd-l, 0px) var(--hdr-h, 0px),
+                    calc(var(--dd-l, 0px) + var(--dd-w, 0px) - var(--fs)) var(--hdr-h, 0px);
+                -webkit-mask-size:
+                    100% var(--hdr-h, 100%),
+                    100% 16px,
+                    calc(var(--dd-w, 0px) - 2 * var(--fs)) 0px,
+                    var(--fs) 0px,
+                    var(--fs) 0px,
+                    calc(var(--dd-w, 0px) - 2 * var(--fs)) 0px,
+                    var(--fs) 0px,
+                    var(--fs) 0px;
+                mask-size:
+                    100% var(--hdr-h, 100%),
+                    100% 16px,
+                    calc(var(--dd-w, 0px) - 2 * var(--fs)) 0px,
+                    var(--fs) 0px,
+                    var(--fs) 0px,
+                    calc(var(--dd-w, 0px) - 2 * var(--fs)) 0px,
+                    var(--fs) 0px,
+                    var(--fs) 0px;
+                transition: -webkit-mask-size 0.28s ease, mask-size 0.28s ease, -webkit-mask-position 0.28s ease, mask-position 0.28s ease;
+            }
+
+            header:has(.has-dropdown:hover)::before,
+            header:has(.has-dropdown.open)::before {
+                -webkit-mask-position:
+                    0 0,
+                    0 var(--hdr-h, 0px),
+                    calc(var(--dd-l, 0px) + var(--fs)) var(--hdr-h, 0px),
+                    var(--dd-l, 0px) var(--hdr-h, 0px),
+                    calc(var(--dd-l, 0px) + var(--dd-w, 0px) - var(--fs)) var(--hdr-h, 0px),
+                    calc(var(--dd-l, 0px) + var(--fs)) calc(var(--hdr-h, 0px) + var(--dd-h, 0px) - var(--f)),
+                    var(--dd-l, 0px) calc(var(--hdr-h, 0px) + var(--dd-h, 0px) - var(--f)),
+                    calc(var(--dd-l, 0px) + var(--dd-w, 0px) - var(--fs)) calc(var(--hdr-h, 0px) + var(--dd-h, 0px) - var(--f));
+                mask-position:
+                    0 0,
+                    0 var(--hdr-h, 0px),
+                    calc(var(--dd-l, 0px) + var(--fs)) var(--hdr-h, 0px),
+                    var(--dd-l, 0px) var(--hdr-h, 0px),
+                    calc(var(--dd-l, 0px) + var(--dd-w, 0px) - var(--fs)) var(--hdr-h, 0px),
+                    calc(var(--dd-l, 0px) + var(--fs)) calc(var(--hdr-h, 0px) + var(--dd-h, 0px) - var(--f)),
+                    var(--dd-l, 0px) calc(var(--hdr-h, 0px) + var(--dd-h, 0px) - var(--f)),
+                    calc(var(--dd-l, 0px) + var(--dd-w, 0px) - var(--fs)) calc(var(--hdr-h, 0px) + var(--dd-h, 0px) - var(--f));
+                -webkit-mask-size:
+                    100% var(--hdr-h, 100%),
+                    100% 16px,
+                    calc(var(--dd-w, 0px) - 2 * var(--fs)) calc(var(--dd-h, 0px) - var(--f)),
+                    var(--fs) calc(var(--dd-h, 0px) - var(--f)),
+                    var(--fs) calc(var(--dd-h, 0px) - var(--f)),
+                    calc(var(--dd-w, 0px) - 2 * var(--fs)) var(--f),
+                    var(--fs) var(--f),
+                    var(--fs) var(--f);
+                mask-size:
+                    100% var(--hdr-h, 100%),
+                    100% 16px,
+                    calc(var(--dd-w, 0px) - 2 * var(--fs)) calc(var(--dd-h, 0px) - var(--f)),
+                    var(--fs) calc(var(--dd-h, 0px) - var(--f)),
+                    var(--fs) calc(var(--dd-h, 0px) - var(--f)),
+                    calc(var(--dd-w, 0px) - 2 * var(--fs)) var(--f),
+                    var(--fs) var(--f),
+                    var(--fs) var(--f);
+            }
+
+            /* the fade is part of the single shape now */
+            header::after { display: none; }
+
+            /* The dropdown itself: no box of its own. Always laid out (so it can be measured) but
+               hidden, then revealed top-to-bottom as the shape grows. */
+            .dropdown-menu {
+                display: block;
+                visibility: hidden;
+                -webkit-clip-path: inset(0 0 100% 0);
+                clip-path: inset(0 0 100% 0);
+                transition: -webkit-clip-path 0.28s ease, clip-path 0.28s ease, visibility 0s linear 0.28s;
+                background: transparent;
+                border: none;
+                box-shadow: none;
+                padding: calc(0.75rem + var(--dd-gap, 0px)) 0 0.75rem;
+            }
+
+            .has-dropdown:hover .dropdown-menu,
+            .has-dropdown.open .dropdown-menu {
+                visibility: visible;
+                -webkit-clip-path: inset(0 0 0 0);
+                clip-path: inset(0 0 0 0);
+                transition: -webkit-clip-path 0.28s ease, clip-path 0.28s ease, visibility 0s;
+            }
+
+            .dropdown-menu::before { display: none; }
+        }
     </style>
 </head>
 <body>
@@ -988,6 +1136,28 @@
         }
         update();
         window.addEventListener('scroll', onScroll, { passive: true });
+
+        // Services dropdown: on desktop the bar, its fade and the open dropdown are drawn as one
+        // masked shape (see the CSS), which needs a few measurements.
+        var dd = h.querySelector('.has-dropdown');
+        var ddMenu = dd && dd.querySelector('.dropdown-menu');
+        function measure() {
+            var hr = h.getBoundingClientRect();
+            h.style.setProperty('--hdr-h', hr.height.toFixed(1) + 'px');
+            if (!dd || !ddMenu) return;
+            // how far the Services link sits above the bar's bottom edge, so the shape starts exactly there
+            var gap = hr.bottom - dd.getBoundingClientRect().bottom;
+            dd.style.setProperty('--dd-gap', Math.max(0, gap).toFixed(1) + 'px');
+            // then the dropdown's own box (read after the gap has been applied)
+            var mr = ddMenu.getBoundingClientRect();
+            h.style.setProperty('--dd-l', (mr.left - hr.left).toFixed(1) + 'px');
+            h.style.setProperty('--dd-w', mr.width.toFixed(1) + 'px');
+            h.style.setProperty('--dd-h', Math.max(0, mr.bottom - hr.bottom).toFixed(1) + 'px');
+        }
+        measure();
+        window.addEventListener('resize', measure);
+        window.addEventListener('load', measure);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
     })();
     </script>
 
