@@ -1591,6 +1591,24 @@
             /* height, not width: the 900px rule sets height with !important */
             .hero-logo { height: 300px !important; }
         }
+
+        /* A quick, gentle fade-in whenever a page opens.
+           Opacity only: a transform on <body> would make every fixed element (menu bar,
+           intro curtain, scroll-to-top button) position itself against the whole page
+           instead of the screen while it runs. "backwards" (not "both") so nothing is
+           left applied to the page once the fade has finished. */
+        html { background-color: #FAF3EB; }
+
+        @keyframes pageFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        body { animation: pageFadeIn 0.4s ease-out backwards; }
+
+        @media (prefers-reduced-motion: reduce) {
+            body { animation: none; }
+        }
     </style>
     <!-- Structured data for search engines: who we are, where, and what we offer -->
     <script type="application/ld+json">
