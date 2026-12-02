@@ -942,6 +942,31 @@
         @media (prefers-reduced-motion: reduce) {
             body { animation: none; }
         }
+
+        /* The burgundy header bar melts into the page instead of ending in a hard line.
+           The strip hangs below the bar, starts at the bar's own colour and fades to nothing.
+           z-index -1 keeps it BEHIND everything inside the header, so the dropdown and the
+           phone menu are not tinted by it; pointer-events none so it never blocks a click on
+           whatever is underneath. */
+        header { box-shadow: none; }
+
+        header::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 100%;
+            height: 30px;
+            background: linear-gradient(
+                to bottom,
+                rgba(58,13,13,1) 0%,
+                rgba(58,13,13,0.6) 30%,
+                rgba(58,13,13,0.22) 65%,
+                rgba(58,13,13,0) 100%
+            );
+            pointer-events: none;
+            z-index: -1;
+        }
     </style>
 </head>
 <body>
