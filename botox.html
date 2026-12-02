@@ -669,8 +669,9 @@
         .cta-button {
             background-color: #6B1D1D;
             color: #FAF3EB;
-            padding: 1rem 3rem;
-            border: none;
+            /* 2px less each way to make room for the border: same overall size as before */
+            padding: calc(1rem - 2px) calc(3rem - 2px);
+            border: 2px solid #6B1D1D;
             border-radius: 50px;
             font-size: 0.88rem;
             font-weight: 600;
@@ -681,12 +682,44 @@
             text-decoration: none;
             display: inline-block;
             font-family: "Cinzel", serif;
+            /* Same colours and effects as the "Book a Free Consultation" button on the home page */
+            box-shadow: 0 4px 16px rgba(107,29,29,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* the light that sweeps across on hover */
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -75%;
+            width: 50%;
+            height: 200%;
+            background: linear-gradient(
+                to right,
+                rgba(255,255,255,0) 0%,
+                rgba(255,255,255,0.45) 50%,
+                rgba(255,255,255,0) 100%
+            );
+            transform: skewX(-20deg);
+        }
+
+        .cta-button:hover::before {
+            animation: sparkle-shine 0.65s ease;
+        }
+
+        @keyframes sparkle-shine {
+            from { left: -75%; }
+            to { left: 130%; }
         }
 
         .cta-button:hover {
-            background-color: #3A0D0D;
+            background-color: #C9A463;
+            color: #3A0D0D;
+            border-color: #C9A463;
+            box-shadow: 0 6px 20px rgba(201,164,99,0.4);
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(58,13,13,0.25);
         }
 
         /* Scroll to top */
