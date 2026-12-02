@@ -722,40 +722,7 @@
             transform: translateY(-2px);
         }
 
-        /* Scroll to top */
-        .scroll-top {
-            position: fixed;
-            top: 90px;
-            left: 1.5rem;
-            width: 44px;
-            height: 44px;
-            background-color: #6B1D1D;
-            color: #FAF3EB;
-            border: none;
-            border-radius: 50%;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1rem;
-            opacity: 0;
-            visibility: hidden;
-            transition: opacity 0.6s ease, transform 0.3s ease, background-color 0.3s ease;
-            z-index: 999;
-            box-shadow: 0 4px 12px rgba(58,13,13,0.3);
-        }
 
-        .scroll-top.visible { visibility: visible; }
-        .scroll-top:hover { opacity: 1 !important; background-color: #3A0D0D; transform: translateY(-3px); }
-
-        footer {
-            background-color: #2a0808;
-            color: #E6DCCB;
-            text-align: center;
-            padding: 2rem;
-            font-size: 0.85rem;
-            margin-top: 1rem;
-        }
 
         @media (max-width: 768px) {
             .hamburger { display: flex; }
@@ -1271,9 +1238,6 @@
 
     </div>
 
-    <button class="scroll-top" id="scrollTop" aria-label="Back to top">
-        <i class="fas fa-arrow-up"></i>
-    </button>
 
     <footer>
         <p>&copy; 2026 Glow By Rica. All rights reserved. | <a href="/reviews" style="color:#C9A463;text-decoration:none;">Reviews</a> | <a href="privacy.html" style="color:#C9A463;text-decoration:none;">Privacy Notice</a> | <a href="terms.html" style="color:#C9A463;text-decoration:none;">Terms &amp; Conditions</a></p>
