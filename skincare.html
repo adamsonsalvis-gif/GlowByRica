@@ -582,13 +582,26 @@
         @media (prefers-reduced-motion: reduce) {
             body { animation: none; }
         }
-
-        /* The burgundy header bar melts into the page instead of ending in a hard line.
-           The strip hangs below the bar, starts at the bar's own colour and fades to nothing.
-           z-index -1 keeps it BEHIND everything inside the header, so the dropdown and the
-           phone menu are not tinted by it; pointer-events none so it never blocks a click on
-           whatever is underneath. */
-        header { box-shadow: none; }
+        /* Header: fully solid at the very top of the page (exactly as it always was). As the page
+           scrolls it fades gradually - a little more with every scroll tick - until it reaches
+           --min (88% solid) with a light blur, and then stays there.
+           --p is set by the small script after the header: 0 at the top of the page, rising to 1
+           over the first 400px of scrolling. If the script ever fails, --p stays 0 and the bar
+           simply stays solid.
+           The bottom of the header melts into the page instead of ending in a hard line: a short
+           strip hangs below the bar, starts at the bar's own colour and fades to nothing (the old
+           drop shadow is removed, since it was what drew the flat line). It fades with the bar so
+           there is never a seam. z-index -1 keeps it BEHIND everything inside the header, so the
+           dropdown and the phone menu are not tinted; pointer-events none so it never blocks a
+           click on whatever is underneath. */
+        header {
+            --p: 0;
+            --min: 0.88;
+            background-color: rgba(58,13,13, calc(1 - (1 - var(--min)) * var(--p)));
+            -webkit-backdrop-filter: blur(calc(6px * var(--p)));
+            backdrop-filter: blur(calc(6px * var(--p)));
+            box-shadow: none;
+        }
 
         header::after {
             content: '';
@@ -596,7 +609,7 @@
             left: 0;
             right: 0;
             top: 100%;
-            height: 30px;
+            height: 16px;
             background: linear-gradient(
                 to bottom,
                 rgba(58,13,13,1) 0%,
@@ -604,6 +617,7 @@
                 rgba(58,13,13,0.22) 65%,
                 rgba(58,13,13,0) 100%
             );
+            opacity: calc(1 - (1 - var(--min)) * var(--p));
             pointer-events: none;
             z-index: -1;
         }
@@ -628,6 +642,28 @@
             </nav>
         </div>
     </header>
+    <script>
+    // Header fade, tied to how far the page has scrolled: solid at the very top, a little more
+    // see-through with every scroll tick, and no further once FADE_DISTANCE has been scrolled.
+    // Runs straight after the header and measures at once, so a page opened part-way down
+    // (for example /#contact) starts in the right state.
+    (function () {
+        var h = document.querySelector('header');
+        if (!h) return;
+        var FADE_DISTANCE = 400;   // pixels of scrolling to reach the limit (about 4 mouse-wheel ticks)
+        var waiting = false;
+        function update() {
+            waiting = false;
+            var p = Math.min(Math.max(window.scrollY / FADE_DISTANCE, 0), 1);
+            h.style.setProperty('--p', p.toFixed(3));
+        }
+        function onScroll() {
+            if (!waiting) { waiting = true; requestAnimationFrame(update); }
+        }
+        update();
+        window.addEventListener('scroll', onScroll, { passive: true });
+    })();
+    </script>
 
     <div class="page-hero">
         <div class="page-hero-left">
