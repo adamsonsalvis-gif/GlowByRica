@@ -205,8 +205,9 @@
            Opacity only: a transform on <body> would make every fixed element (menu bar,
            intro curtain, scroll-to-top button) position itself against the whole page
            instead of the screen while it runs. "backwards" (not "both") so nothing is
-           left applied to the page once the fade has finished. */
-        html { background-color: #FAF3EB; }
+           left applied to the page once the fade has finished.
+           Do NOT also give <html> a background colour: that stops the page colour being
+           painted behind everything and it then covers the marble (body::before, z-index -1). */
 
         @keyframes pageFadeIn {
             from { opacity: 0; }
