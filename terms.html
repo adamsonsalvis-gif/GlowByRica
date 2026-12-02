@@ -234,10 +234,22 @@
         header {
             --p: 0;
             --min: 0.88;
+            background-color: transparent;
+            box-shadow: none;
+        }
+
+        /* The bar's colour and blur live on this layer, not on <header> itself. That is what lets
+           the open phone menu share exactly the same surface: a header with its own backdrop-filter
+           would stop the menu panel below it from blurring the page. */
+        header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
             background-color: rgba(58,13,13, calc(1 - (1 - var(--min)) * var(--p)));
             -webkit-backdrop-filter: blur(calc(6px * var(--p)));
             backdrop-filter: blur(calc(6px * var(--p)));
-            box-shadow: none;
         }
 
         header::after {

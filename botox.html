@@ -891,10 +891,22 @@
         header {
             --p: 0;
             --min: 0.88;
+            background-color: transparent;
+            box-shadow: none;
+        }
+
+        /* The bar's colour and blur live on this layer, not on <header> itself. That is what lets
+           the open phone menu share exactly the same surface: a header with its own backdrop-filter
+           would stop the menu panel below it from blurring the page. */
+        header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
             background-color: rgba(58,13,13, calc(1 - (1 - var(--min)) * var(--p)));
             -webkit-backdrop-filter: blur(calc(6px * var(--p)));
             backdrop-filter: blur(calc(6px * var(--p)));
-            box-shadow: none;
         }
 
         header::after {
@@ -916,10 +928,18 @@
             z-index: -1;
         }
 
-        /* The open phone menu panel matches the header bar: solid at the top of the page, and
-           slightly see-through as the page scrolls (it reads the same --p / --min the header uses). */
+        /* The open phone menu is ONE surface with the header bar: same colour, same blur, no drop
+           shadow and no fade strip between them, so the bar and the menu read as a single piece.
+           Solid at the top of the page, slightly see-through as it scrolls (shares --p / --min). */
         @media (max-width: 768px) {
-            nav { background-color: rgba(58,13,13, calc(1 - (1 - var(--min, 1)) * var(--p, 0))); }
+            nav {
+                background-color: rgba(58,13,13, calc(1 - (1 - var(--min, 1)) * var(--p, 0)));
+                -webkit-backdrop-filter: blur(calc(6px * var(--p, 0)));
+                backdrop-filter: blur(calc(6px * var(--p, 0)));
+                box-shadow: none;
+            }
+
+            header:has(nav.mobile-open)::after { display: none; }
         }
     </style>
 </head>
