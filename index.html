@@ -289,7 +289,7 @@
             background-repeat: no-repeat;
             background-position: center center;
             background-size: cover;
-            transition: transform 1.25s cubic-bezier(0.76, 0, 0.24, 1);
+            transition: transform 0.85s cubic-bezier(0.76, 0, 0.24, 1);
         }
 
         /* Clipped on the same box, so the seam is exact with no rounding gap */
@@ -1672,17 +1672,17 @@
             setTimeout(function() {
                 curtain.classList.add('done');
                 document.documentElement.style.overflow = '';
-            }, 1450);
+            }, 1000); // a little longer than the 0.85s door slide in the CSS
         }
 
-        // Hold the logo briefly, then open. Safety net in case 'load'
+        // Hold the logo for a beat, then open. Safety net in case 'load'
         // never fires (slow image, cached oddity) so the site can't stay
         // covered.
         var opened = false;
         function go() {
             if (opened) return;
             opened = true;
-            setTimeout(open, 700);
+            setTimeout(open, 300);
         }
 
         window.addEventListener('load', go);
