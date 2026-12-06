@@ -1541,6 +1541,7 @@
                                     <button class="btn" id="client-attach-medical"><i class="fa-solid fa-notes-medical"></i> Medical History</button>
                                     <button class="btn" id="client-treatment-record"><i class="fa-solid fa-syringe"></i> Treatment Record</button>
                                     <button class="btn btn-outline" id="client-new-consent"><i class="fa-solid fa-plus"></i> New Consent Form</button>
+                                    <button class="btn btn-outline" id="client-aftercare-btn"><i class="fa-solid fa-envelope-open-text"></i> Send Aftercare</button>
                                 </div>
                             </div>
                             <div class="panel">
@@ -3917,6 +3918,27 @@
             }
         });
 
+        // Send the aftercare leaflet straight from the Clients list or a client's profile.
+        // If the client has a Treatment Record, the send is noted on their latest one, the
+        // same as when it is sent from the record itself.
+        async function sendAftercareForClient(name) {
+            const { data: recs } = await supabaseClient.from('consent_records').select('id, client_name, data')
+                .eq('client_name', name).eq('template_key', 'treatment')
+                .order('created_at', { ascending: false }).limit(1);
+            const record = (recs && recs[0]) || null;
+            openAftercareDialog({
+                name,
+                record,
+                onSent: async (entry) => {
+                    if (record) {
+                        const logError = await logAftercareOnRecord(record, entry);
+                        if (logError) { alert('The aftercare email was sent, but it could not be noted on their record: ' + logError.message); return; }
+                    }
+                    alert('Aftercare emailed to ' + entry.to + '.');
+                }
+            });
+        }
+
         document.getElementById('consent-cancel-edit-btn').addEventListener('click', () => {
             if (!editingRecord) return;
             const id = editingRecord.id;
@@ -4002,10 +4024,13 @@
                         <td>${escapeHtml(c.name)}</td>
                         <td>${c.count}</td>
                         <td>${formatDate(c.last.slice(0, 10))}</td>
-                        <td><button class="icon-btn" data-client="${escapeAttr(c.name)}" title="Open profile"><i class="fa-solid fa-folder-open"></i></button></td>
+                        <td><button class="icon-btn" data-client="${escapeAttr(c.name)}" title="Open profile"><i class="fa-solid fa-folder-open"></i></button><button class="icon-btn" data-aftercare-client="${escapeAttr(c.name)}" title="Send aftercare leaflet"><i class="fa-solid fa-envelope-open-text"></i></button></td>
                     </tr>`).join('')
                 : '<tr><td colspan="4" class="empty-state">No clients yet — profiles appear when a form is saved.</td></tr>';
 
+            tbody.querySelectorAll("[data-aftercare-client]").forEach(btn => {
+                btn.addEventListener("click", () => sendAftercareForClient(btn.dataset.aftercareClient));
+            });
             tbody.querySelectorAll('[data-client]').forEach(btn => {
                 btn.addEventListener('click', () => openClientProfile(btn.dataset.client));
             });
@@ -4092,6 +4117,7 @@
         }
 
         document.getElementById('client-back-btn').addEventListener('click', showClientsList);
+document.getElementById('client-aftercare-btn').addEventListener('click', () => { if (currentClientName) sendAftercareForClient(currentClientName); });
 
         // ---------- Delete a client from the New Appointment name suggestions ----------
         // Each suggestion has an x. It removes the person and everything attached to
