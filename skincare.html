@@ -344,11 +344,6 @@
             pointer-events: auto;
         }
 
-        .area-card.center::after {
-            content: ''; position: absolute;
-            bottom: 0; left: 0; right: 0; height: 3px;
-            background: linear-gradient(90deg, #C9A463, #e8c97e, #C9A463);
-        }
 
         .area-card.side-right {
             left: 60%; transform: translateY(-50%) scale(0.85);
@@ -441,35 +436,36 @@
         /* Info grid */
         .info-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(3, 1fr);
             gap: 1.25rem;
             margin-bottom: 2.5rem;
         }
 
         .info-card {
-            background: #fff;
+            background: #F4E9DF;
             border-radius: 16px;
-            padding: 2rem;
-            box-shadow: 0 4px 20px rgba(58,13,13,0.07);
-            border-left: 4px solid #C9A463;
+            padding: 2rem 1.5rem 1.75rem;
+            text-align: center;
+            border: 1.5px solid #C9A463;
         }
+
 
         .info-card h2 {
             font-family: 'Noto Serif', serif;
             color: #6B1D1D;
             font-size: 1.1rem;
-            margin-bottom: 1rem;
-            padding-bottom: 0.5rem;
-            border-bottom: 1px solid #E9D3C2;
+            margin-bottom: 0.9rem;
+            padding-bottom: 0.8rem;
+            background: linear-gradient(90deg, transparent, #C9A463, transparent) no-repeat center bottom / 56px 1.5px;
         }
 
         .info-card p, .info-card ul {
             color: #5a2020;
             font-size: 0.9rem;
-            line-height: 1.9;
+            line-height: 1.8;
         }
 
-        .info-card ul { margin-left: 1.25rem; }
+        .info-card ul { list-style: none; margin: 0; padding: 0; }
 
         /* Book CTA */
         .book-cta {
