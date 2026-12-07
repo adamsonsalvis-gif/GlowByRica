@@ -588,6 +588,19 @@
         .price-card .price-note { font-size: 0.78rem; color: #999; margin-top: 0.25rem; }
         .pricing-note { text-align: center; color: #999; font-size: 0.82rem; font-style: italic; }
 
+        /* Before and after cards */
+        .ba-section { margin-bottom: 2.5rem; text-align: center; }
+        .ba-section[hidden] { display: none; }
+        .ba-section h2 { font-family: 'Noto Serif', serif; color: #3A0D0D; font-size: 1.8rem; }
+        .ba-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+        .ba-card { background: #fff; border: 1.5px solid #C9A463; border-radius: 16px; padding: 0.75rem; }
+        .ba-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .ba-photo { position: relative; margin: 0; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; background: #F4E9DF; }
+        .ba-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .ba-photo figcaption { position: absolute; left: 8px; bottom: 8px; background: rgba(58,13,13,0.85); color: #FAF3EB; font-size: 0.72rem; padding: 0.2rem 0.7rem; border-radius: 50px; }
+        .ba-card h4 { font-family: 'Noto Serif', serif; color: #3A0D0D; font-size: 0.95rem; margin-top: 0.7rem; }
+        .ba-note { color: #999; font-size: 0.82rem; font-style: italic; margin-top: 1rem; }
+
         /* Info grid */
         .info-grid {
             display: grid;
@@ -1209,6 +1222,60 @@
             </div>
             <div class="carousel-dots" id="fillersDots"></div>
         </div>
+
+        <!-- Before and after cards. Hidden until PAIRS below has entries.
+             Only add photos from clients who agreed to website use on their consent form.
+             To see the layout with empty boxes, open the page with ?preview on the end of the address. -->
+        <div class="ba-section" id="baSection" hidden>
+            <h2>Before &amp; After</h2>
+            <div class="gold-line"></div>
+            <div class="ba-grid" id="baGrid"></div>
+            <p class="ba-note">Photos shown with client consent. Individual results vary.</p>
+        </div>
+        <script>
+            (function () {
+                // One line per client, for example:
+                // { treatment: 'Lip Fillers', before: 'images/results/lips1-before.jpg', after: 'images/results/lips1-after.jpg' },
+                var PAIRS = [
+                ];
+
+                if (!PAIRS.length && location.search.indexOf('preview') !== -1) {
+                    PAIRS = [{ treatment: 'Lip Fillers' }, { treatment: 'Cheek Fillers' }];
+                }
+                if (!PAIRS.length) return;
+
+                var grid = document.getElementById('baGrid');
+                function side(src, label, treatment) {
+                    var box = document.createElement('figure');
+                    box.className = 'ba-photo';
+                    if (src) {
+                        var img = document.createElement('img');
+                        img.src = src;
+                        img.alt = label + ' ' + treatment.toLowerCase() + ' treatment';
+                        img.loading = 'lazy';
+                        box.appendChild(img);
+                    }
+                    var tag = document.createElement('figcaption');
+                    tag.textContent = label;
+                    box.appendChild(tag);
+                    return box;
+                }
+                PAIRS.forEach(function (p) {
+                    var card = document.createElement('div');
+                    card.className = 'ba-card';
+                    var pair = document.createElement('div');
+                    pair.className = 'ba-pair';
+                    pair.appendChild(side(p.before, 'Before', p.treatment));
+                    pair.appendChild(side(p.after, 'After', p.treatment));
+                    var title = document.createElement('h4');
+                    title.textContent = p.treatment;
+                    card.appendChild(pair);
+                    card.appendChild(title);
+                    grid.appendChild(card);
+                });
+                document.getElementById('baSection').hidden = false;
+            })();
+        </script>
 
         <div class="pricing-section">
             <h2>Pricing</h2>
