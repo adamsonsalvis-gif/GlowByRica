@@ -3152,9 +3152,9 @@
             consentSaveBtn.innerHTML = editingRecord
                 ? '<i class="fa-solid fa-floppy-disk"></i> Save Changes'
                 : '<i class="fa-solid fa-floppy-disk"></i> Save Form';
-            // Only the Treatment Record can be edited after saving. The forms the client signs
-            // (consent, medical history) stay exactly as she signed them.
-            document.getElementById('consent-edit-btn').style.display = (ro && key === 'treatment') ? 'inline-flex' : 'none';
+            // Every saved form can be edited. Each save keeps the earlier version in edit_history
+            // and shows the date edited, so what was originally signed is never lost.
+            document.getElementById('consent-edit-btn').style.display = ro ? 'inline-flex' : 'none';
             document.getElementById('consent-aftercare-btn').style.display = (key === 'treatment') ? 'inline-flex' : 'none'; // new, being edited, or saved
             document.getElementById('aftercare-pending-note').style.display = 'none';
             document.getElementById('consent-cancel-edit-btn').style.display = (!ro && editingRecord) ? 'inline-flex' : 'none';
@@ -3568,7 +3568,7 @@
 
         let consentReturnTo = null; // 'clients' = go back to the open client profile
         let viewedRecord = null;    // the saved form currently on screen (read-only), so Edit can reopen it
-        let editingRecord = null;   // set while a saved Treatment Record is being edited
+        let editingRecord = null;   // set while a saved form is being edited
 
         function switchView(target) {
             // The form screen has no menu entry of its own; it belongs to Clients
@@ -3632,7 +3632,7 @@
 
             consentSaveBtn.disabled = true;
 
-            // Saving changes to an existing Treatment Record: update that row, and keep the
+            // Saving changes to an existing form: update that row, and keep the
             // version as it was before this edit, so the original is never lost.
             if (editingRecord) {
                 const { edit_history: earlier = [], ...previous } = editingRecord.data || {};
@@ -3715,7 +3715,7 @@
             consentGoBack();
         });
 
-        // ---- Editing a saved Treatment Record ----
+        // ---- Editing a saved form ----
         // Draws a saved image (face chart markings, signature) back onto its canvas so it
         // can be added to or erased. Resolves once drawn, so Save can wait for it: saving
         // before the image is on the canvas would silently lose it.
@@ -3736,7 +3736,7 @@
         }
 
         document.getElementById('consent-edit-btn').addEventListener('click', async () => {
-            if (!viewedRecord || viewedRecord.template_key !== 'treatment') return;
+            if (!viewedRecord) return;
             const record = viewedRecord;
             editingRecord = record;
             pendingAftercare = [];
@@ -4069,7 +4069,7 @@
             document.getElementById('client-profile-name').textContent = name;
 
             const [formsRes, apptsRes, clientRes] = await Promise.all([
-                supabaseClient.from('consent_records').select('id, template_key, created_at')
+                supabaseClient.from('consent_records').select('id, template_key, created_at, edit_history:data->edit_history')
                     .eq('client_name', name).order('created_at', { ascending: false }),
                 supabaseClient.from('appointments').select('id, client_name, client_email, treatment, appointment_date, appointment_time, status, notes, review_requested_at')
                     .eq('client_name', name).order('appointment_date', { ascending: false }).limit(10),
@@ -4087,7 +4087,7 @@
             formsEl.innerHTML = forms.length
                 ? forms.map(f => `
                     <div class="list-row">
-                        <div><strong>${CONSENT_TEMPLATES[f.template_key] ? CONSENT_TEMPLATES[f.template_key].shortName : escapeHtml(f.template_key)}</strong><div class="meta">${formatDate(f.created_at.slice(0, 10))}</div></div>
+                        <div><strong>${CONSENT_TEMPLATES[f.template_key] ? CONSENT_TEMPLATES[f.template_key].shortName : escapeHtml(f.template_key)}</strong><div class="meta">${formatDate(f.created_at.slice(0, 10))}${f.edit_history && f.edit_history.length ? ' · Edited ' + formatDate(f.edit_history[f.edit_history.length - 1].edited_at.slice(0, 10)) : ''}</div></div>
                         <div>
                             <button class="icon-btn" data-form-id="${f.id}" title="View"><i class="fa-solid fa-eye"></i></button>
                             <button class="icon-btn" data-form-del="${f.id}" title="Delete"><i class="fa-solid fa-trash"></i></button>
