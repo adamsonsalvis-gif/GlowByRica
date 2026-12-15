@@ -1075,6 +1075,15 @@
 
             .dropdown-menu::before { display: none; }
         }
+        /* Phones: no live blur behind the header or menu. Re-blurring the page on every frame of a
+           fast scroll made faint horizontal lines flicker across the bar on some phones; the bar's
+           colour is unchanged, it just no longer softens what is behind it. */
+        @media (max-width: 768px) {
+            header::before, nav ul, nav.mobile-open {
+                -webkit-backdrop-filter: none !important;
+                backdrop-filter: none !important;
+            }
+        }
     </style>
 </head>
 <body>
