@@ -1499,10 +1499,10 @@
                 position: relative;
                 margin: 0 0 0 0.5rem;
                 border-radius: 0;
-                /* soften the top, left and right edges so the faint haze around the cut-out has no hard line */
-                -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 9%), linear-gradient(to right, transparent 0, #000 7%, #000 96%, transparent 100%);
+                /* soften the left and right edges so the faint haze around the cut-out has no hard line */
+                -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 96%, transparent 100%);
                 -webkit-mask-composite: source-in;
-                mask-image: linear-gradient(to bottom, transparent 0, #000 9%), linear-gradient(to right, transparent 0, #000 7%, #000 96%, transparent 100%);
+                mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 96%, transparent 100%);
                 mask-composite: intersect;
             }
 
