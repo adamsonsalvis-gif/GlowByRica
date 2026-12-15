@@ -27,6 +27,9 @@
     <meta name="twitter:image" content="https://www.glowbyrica.com/images/og-image.jpg">
     <link rel="icon" type="image/jpeg" href="images/GLOW2.jpg">
     <style>
+        /* No blue tap flash or click outline on buttons; keyboard focus still shows an outline */
+        * { -webkit-tap-highlight-color: transparent; }
+        a:focus:not(:focus-visible), button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { outline: none; }
         * {
             margin: 0;
             padding: 0;

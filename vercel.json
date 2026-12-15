@@ -2,6 +2,7 @@
   "rewrites": [
     { "source": "/facial-lines", "destination": "/botox.html" },
     { "source": "/dermal-fillers", "destination": "/fillers.html" },
+    { "source": "/microneedling", "destination": "/microneedling.html" },
     { "source": "/reviews", "destination": "/reviews.html" }
   ],
   "redirects": [
@@ -9,6 +10,7 @@
     { "source": "/botox.html", "destination": "/facial-lines", "permanent": true },
     { "source": "/fillers.html", "destination": "/dermal-fillers", "permanent": true },
     { "source": "/reviews.html", "destination": "/reviews", "permanent": true },
+    { "source": "/microneedling.html", "destination": "/microneedling", "permanent": true },
     { "source": "/index.html", "destination": "/", "permanent": true }
   ]
 }

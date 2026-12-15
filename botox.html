@@ -25,6 +25,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        /* No blue tap flash or click outline on buttons; keyboard focus still shows an outline */
+        * { -webkit-tap-highlight-color: transparent; }
+        a:focus:not(:focus-visible), button:focus:not(:focus-visible), [role="button"]:focus:not(:focus-visible) { outline: none; }
 
         body {
             font-family: 'Poppins', sans-serif;
@@ -1090,7 +1093,7 @@
                     <a href="/#services">Services <span class="dropdown-arrow">▾</span></a>
                     <ul class="dropdown-menu">
                         <li><a href="dermal-fillers">Dermal Fillers</a></li>
-                        <li><a href="botox.html">Facial Lines Treatment</a></li>
+                        <li><a href="facial-lines">Facial Lines Treatment</a></li>
                     </ul>
                 </div>
                 <a href="/#about">About</a>
