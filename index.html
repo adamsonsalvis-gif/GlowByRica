@@ -1498,7 +1498,12 @@
                 overflow: hidden;
                 position: relative;
                 margin: 0 0 0 0.5rem;
-                border-radius: 6px;
+                border-radius: 0;
+                /* soften the top, left and right edges so the faint haze around the cut-out has no hard line */
+                -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 9%), linear-gradient(to right, transparent 0, #000 7%, #000 96%, transparent 100%);
+                -webkit-mask-composite: source-in;
+                mask-image: linear-gradient(to bottom, transparent 0, #000 9%), linear-gradient(to right, transparent 0, #000 7%, #000 96%, transparent 100%);
+                mask-composite: intersect;
             }
 
             /* Crop to the SOLID pixel bounds of ME4.png (x 579-1137,
@@ -1511,7 +1516,6 @@
                 left: -103.76%;
                 width: 224.73%;
                 height: 122.26%;
-                filter: drop-shadow(0 6px 16px rgba(58,13,13,0.15));
             }
 
             .contact-grid { grid-template-columns: 1fr; gap: 2rem; text-align: center; }
