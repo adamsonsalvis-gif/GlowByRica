@@ -1874,18 +1874,6 @@
             .has-dropdown > a { justify-content: flex-start; padding-left: 2rem; padding-right: 2rem; }
             .dropdown-menu li a { text-align: left; padding-left: 2.5rem; padding-right: 2rem; }
 
-            /* The page marble is blown up on phones, so the hero often landed on a plain patch.
-               Give the hero its own marble (same warming), under its usual soft tint. */
-            .hero::before {
-                content: '';
-                position: absolute;
-                inset: 0;
-                z-index: -1;
-                pointer-events: none;
-                background: linear-gradient(135deg, rgba(240,222,205,0.55) 0%, rgba(226,198,176,0.6) 100%), url('images/marble.jpg') center center / cover no-repeat;
-                filter: sepia(0.25) brightness(0.97);
-            }
-
             /* Hero: logo nudged left, with the booking button beside it on the right */
             .hero-logo { left: 37% !important; }
             .hero-center {
