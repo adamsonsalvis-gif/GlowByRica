@@ -1852,25 +1852,28 @@
             .has-dropdown > a { justify-content: flex-start; padding-left: 2rem; padding-right: 2rem; }
             .dropdown-menu li a { text-align: left; padding-left: 2.5rem; padding-right: 2rem; }
 
-            /* Hero: a little taller to fit the button under the words, on the right */
-            .hero { min-height: 460px; }
-            .hero-content h1 { bottom: 6.3rem !important; }
-            .hero-content p { bottom: 4.85rem !important; }
+            /* Hero: logo nudged left, with the booking button beside it on the right */
+            .hero-logo { left: 37% !important; }
             .hero-center {
                 display: block;
                 position: absolute;
-                top: auto;
-                right: 10%;
-                bottom: 1.4rem;
+                top: 40%;
+                right: 5%;
+                bottom: auto;
                 margin: 0;
-                transform: none;
+                transform: translateY(-50%);
                 z-index: 2;
             }
             .hero-center .cta-button {
                 display: inline-block;
-                padding: 0.75rem 1.4rem;
-                font-size: 0.72rem;
-                letter-spacing: 0.1em;
+                width: 118px;
+                padding: 0.8rem 0.6rem;
+                font-size: 0.7rem;
+                line-height: 1.45;
+                letter-spacing: 0.08em;
+                white-space: normal;
+                text-align: center;
+                border-radius: 30px;
             }
         }
     </style>

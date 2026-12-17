@@ -1115,6 +1115,16 @@
                 backdrop-filter: none !important;
             }
         }
+        /* Phones: same top bar as the home page - menu on the left, Instagram / Facebook /
+           Book Now on the right, menu links lined up on the left */
+        @media (max-width: 768px) {
+            .hamburger { order: -1; margin-left: 0; margin-right: auto; }
+            .header-left { order: 1; margin-right: 0; }
+            .header-left .header-book-btn { order: 3; }
+            nav a { text-align: left; }
+            .has-dropdown > a { justify-content: flex-start; padding-left: 2rem; padding-right: 2rem; }
+            .dropdown-menu li a { text-align: left; padding-left: 2.5rem; padding-right: 2rem; }
+        }
     </style>
 </head>
 <body>
