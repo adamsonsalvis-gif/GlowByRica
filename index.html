@@ -299,6 +299,13 @@
 
         html.intro-rest-wait section:not(.hero) { opacity: 0 !important; transition: none !important; }
 
+        /* The gold lines (under the hero, under "Our Services") join the wave too: hidden at
+           first, then faded in with a delay the script works out from where they sit */
+        html.intro-lines-wait .hero::after,
+        html.intro-lines-wait #services .section-divider { opacity: 0; transition: none; }
+        html.intro-lines-in .hero::after { transition: opacity 0.65s ease var(--line-delay-hero, 0s); }
+        html.intro-lines-in #services .section-divider { transition: opacity 0.65s ease var(--line-delay-services, 0s); }
+
         @media (prefers-reduced-motion: reduce) {
             .intro-curtain { display: none; }
         }
@@ -1950,7 +1957,7 @@
         }
 
         sessionStorage.setItem('gbrIntroSeen', '1');
-        root.classList.add('intro-playing', 'intro-words-wait', 'intro-rest-wait');
+        root.classList.add('intro-playing', 'intro-words-wait', 'intro-rest-wait', 'intro-lines-wait');
         // Keep the scrollbar's space while scrolling is locked, so nothing
         // shifts sideways just after the logo has landed
         root.style.scrollbarGutter = 'stable';
@@ -1962,7 +1969,7 @@
             var sections = document.querySelectorAll('section');
             var items = Array.prototype.filter.call(document.querySelectorAll(
                 '.hero-content h1, .hero-content p, .hero-center, #services .section-title, ' +
-                '#services .section-divider, #services .intro-lead, #services .intro-sub, #services .service-card'
+                '#services .intro-lead, #services .intro-sub, #services .service-card'
             ), function(el) { return el.getBoundingClientRect().top < window.innerHeight; });
             items.sort(function(a, b) { return b.getBoundingClientRect().top - a.getBoundingClientRect().top; });
 
@@ -1981,6 +1988,20 @@
                     { duration: 650, delay: 550 + i * 85, easing: 'cubic-bezier(0.33, 1, 0.68, 1)', fill: 'backwards' }
                 );
             });
+            // the two gold lines take their place in the same bottom-to-top order
+            var hero = document.querySelector('.hero');
+            var divider = document.querySelector('#services .section-divider');
+            var tops = items.map(function(el) { return el.getBoundingClientRect().top; });
+            function lineDelay(y) {
+                var i = tops.filter(function(t) { return t > y; }).length;
+                return ((550 + i * 85) / 1000) + 's';
+            }
+            if (hero) root.style.setProperty('--line-delay-hero', lineDelay(hero.getBoundingClientRect().bottom));
+            if (divider) root.style.setProperty('--line-delay-services', lineDelay(divider.getBoundingClientRect().top));
+            root.classList.add('intro-lines-in');
+            root.classList.remove('intro-lines-wait');
+            setTimeout(function() { root.classList.remove('intro-lines-in'); }, 4000);
+
             root.classList.remove('intro-words-wait', 'intro-rest-wait');
             setTimeout(function() {
                 Array.prototype.forEach.call(sections, function(s, i) { s.style.transition = saved[i]; });
