@@ -1126,35 +1126,42 @@
             .has-dropdown > a { justify-content: flex-start; padding-left: 2rem; padding-right: 2rem; }
             .dropdown-menu li a { text-align: left; padding-left: 2.5rem; padding-right: 2rem; }
         }
-        /* "Ready to Book?" with the enquiry form: logo and words on the left, the form on
-           the right in the same burgundy card as on the home page; stacked on narrow screens */
-        .book-cta.has-form {
-            display: grid;
-            grid-template-columns: 1fr 1.15fr;
-            gap: 2rem;
-            align-items: center;
-            padding: 2rem;
+        /* Booking section at the bottom: full-width burgundy, laid out like the home page's
+           "Get In Touch" - heading and gold line on top, then "Send a Message" and the form */
+        .book-section {
+            background-color: #3A0D0D;
+            color: #FAF3EB;
+            padding: 4rem 2rem;
+            margin-top: 3rem;
+            text-align: center;
         }
-        .book-cta.has-form .book-cta-logo {
-            position: static;
-            height: 230px;
-            width: auto;
-            margin: 0 auto 0.5rem;
+        .book-section h2 {
+            margin-bottom: 0.5rem;
+            font-size: 2.4rem;
+            color: #FAF3EB;
+            font-family: 'Noto Serif', serif;
         }
-        .book-cta.has-form .book-cta-intro p { margin-bottom: 0; }
-        .book-form-card {
-            background: #3A0D0D;
-            border-radius: 12px;
-            padding: 1.6rem;
+        .book-section > p {
+            color: #C9A463;
+            margin-bottom: 2.5rem;
+            font-style: italic;
+            font-family: 'Noto Serif', serif;
+            font-size: 1.15rem;
+        }
+        .book-section .contact-form-block {
+            max-width: 560px;
+            margin: 0 auto;
             text-align: left;
         }
-        /* undo the box's own paragraph style (italic, burgundy, big gap) inside the dark form */
-        .book-form-card .contact-form p { font-style: normal; margin-bottom: 0; }
-        .book-form-card .contact-form .form-error { color: #f0a0a0; margin: 0 0 0.8rem 0; }
-        @media (max-width: 900px) {
-            .book-cta.has-form { grid-template-columns: 1fr; gap: 1.2rem; padding: 1rem 1.2rem 1.5rem; }
-            .book-cta.has-form .book-cta-logo { height: 180px; }
-            .book-form-card { padding: 1.2rem; }
+        .book-section .contact-form-block h3 {
+            color: #C9A463;
+            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            font-family: 'Noto Serif', serif;
+        }
+        @media (max-width: 640px) {
+            .book-section { padding: 3rem 1.25rem; }
+            .book-section h2 { font-size: 2rem; }
         }
     </style>
 </head>
@@ -1397,66 +1404,66 @@
             </div>
         </div>
 
-        <div class="book-cta has-form" id="book">
-            <div class="book-cta-intro">
-                <img src="images/GLOW.png" alt="Glow By Rica logo" class="book-cta-logo">
-                <h2>Ready to Book?</h2>
-                <p>Free consultations available - no commitment required.</p>
-            </div>
-            <div class="book-form-card">
-                <form class="contact-form" id="contactForm" action="https://kychrharobhmyzuywvpm.supabase.co/functions/v1/contact-form" method="POST">
-                    <input type="text" name="name" placeholder="Your Name *" required>
-                    <input type="email" name="email" placeholder="Your Email *" required>
-                    <input type="tel" name="phone" placeholder="Your Phone Number *" required>
-                    <div class="custom-select-wrapper">
-                        <div class="custom-select selected" data-name="treatment">
-                            <div class="custom-select-trigger">Dermal Fillers</div>
-                            <ul class="custom-select-options">
-                                <li data-value="Dermal Fillers">Dermal Fillers</li>
-                                <li data-value="Facial Lines Treatment">Facial Lines Treatment</li>
-                                <li data-value="Other">Other</li>
-                            </ul>
-                        </div>
-                        <input type="hidden" name="treatment" value="Dermal Fillers" required>
-                    </div>
-                    <div class="datetime-wrapper">
-                        <div class="datetime-trigger" id="dtTrigger">Choose Date &amp; Time *</div>
-                        <div class="datetime-popup" id="dtPopup">
-                            <div class="dt-nav">
-                                <button type="button" id="dtPrev">‹</button>
-                                <h4 id="dtMonthLabel"></h4>
-                                <button type="button" id="dtNext">›</button>
-                            </div>
-                            <div class="dt-grid" id="dtGrid"></div>
-                            <div class="dt-slots" id="dtSlots" style="display:none;">
-                                <div class="dt-slots-title" id="dtSlotsTitle"></div>
-                                <div class="dt-slot-grid" id="dtSlotGrid"></div>
-                            </div>
-                        </div>
-                        <input type="hidden" name="preferred_time" id="dtValue" required>
-                    </div>
-                    <textarea name="message" placeholder="Your message... *" required></textarea>
-                    <!-- Spam traps, as on the home page: a honeypot field and how long the form was open -->
-                    <div class="hp-field" aria-hidden="true">
-                        <label>Leave this field empty
-                            <input type="text" name="fax_number" tabindex="-1" autocomplete="off">
-                        </label>
-                    </div>
-                    <input type="hidden" name="form_elapsed_ms" id="formElapsed">
-                    <p class="form-error" id="formError" role="alert"></p>
-                    <button type="submit" class="contact-form-btn">Send Message</button>
-                    <p style="font-size:0.75rem; color:#E6DCCB; margin-top:0.6rem; line-height:1.6;">
-                        By sending an enquiry you agree to our
-                        <a href="terms.html" style="color:#C9A463;">Terms &amp; Conditions</a>
-                        (including the 50% deposit and 24-hour cancellation policy) and
-                        <a href="privacy.html" style="color:#C9A463;">Privacy Notice</a>.
-                        We treat adults aged 18+ only.
-                    </p>
-                </form>
-            </div>
-        </div>
 
     </div>
+
+    <section class="book-section" id="book">
+        <h2>Ready to Book?</h2>
+        <p>Free consultations available - no commitment required.</p>
+        <div class="contact-form-block">
+            <h3>Send a Message</h3>
+            <p style="color:#E6DCCB; font-size:0.88rem; margin-bottom:1rem;">Leave a message and we'll get back to you as soon as possible.</p>
+            <form class="contact-form" id="contactForm" action="https://kychrharobhmyzuywvpm.supabase.co/functions/v1/contact-form" method="POST">
+                <input type="text" name="name" placeholder="Your Name *" required>
+                <input type="email" name="email" placeholder="Your Email *" required>
+                <input type="tel" name="phone" placeholder="Your Phone Number *" required>
+                <div class="custom-select-wrapper">
+                    <div class="custom-select selected" data-name="treatment">
+                        <div class="custom-select-trigger">Dermal Fillers</div>
+                        <ul class="custom-select-options">
+                            <li data-value="Dermal Fillers">Dermal Fillers</li>
+                            <li data-value="Facial Lines Treatment">Facial Lines Treatment</li>
+                            <li data-value="Other">Other</li>
+                        </ul>
+                    </div>
+                    <input type="hidden" name="treatment" value="Dermal Fillers" required>
+                </div>
+                <div class="datetime-wrapper">
+                    <div class="datetime-trigger" id="dtTrigger">Choose Date &amp; Time *</div>
+                    <div class="datetime-popup" id="dtPopup">
+                        <div class="dt-nav">
+                            <button type="button" id="dtPrev">‹</button>
+                            <h4 id="dtMonthLabel"></h4>
+                            <button type="button" id="dtNext">›</button>
+                        </div>
+                        <div class="dt-grid" id="dtGrid"></div>
+                        <div class="dt-slots" id="dtSlots" style="display:none;">
+                            <div class="dt-slots-title" id="dtSlotsTitle"></div>
+                            <div class="dt-slot-grid" id="dtSlotGrid"></div>
+                        </div>
+                    </div>
+                    <input type="hidden" name="preferred_time" id="dtValue" required>
+                </div>
+                <textarea name="message" placeholder="Your message... *" required></textarea>
+                <!-- Spam traps, as on the home page: a honeypot field and how long the form was open -->
+                <div class="hp-field" aria-hidden="true">
+                    <label>Leave this field empty
+                        <input type="text" name="fax_number" tabindex="-1" autocomplete="off">
+                    </label>
+                </div>
+                <input type="hidden" name="form_elapsed_ms" id="formElapsed">
+                <p class="form-error" id="formError" role="alert"></p>
+                <button type="submit" class="contact-form-btn">Send Message</button>
+                <p style="font-size:0.75rem; color:#E6DCCB; margin-top:0.6rem; line-height:1.6;">
+                    By sending an enquiry you agree to our
+                    <a href="terms.html" style="color:#C9A463;">Terms &amp; Conditions</a>
+                    (including the 50% deposit and 24-hour cancellation policy) and
+                    <a href="privacy.html" style="color:#C9A463;">Privacy Notice</a>.
+                    We treat adults aged 18+ only.
+                </p>
+            </form>
+        </div>
+    </section>
 
     <footer>
         <p>&copy; 2026 Glow By Rica. All rights reserved. | <a href="/reviews" style="color:#C9A463;text-decoration:none;">Reviews</a> | <a href="privacy.html" style="color:#C9A463;text-decoration:none;">Privacy Notice</a> | <a href="terms.html" style="color:#C9A463;text-decoration:none;">Terms &amp; Conditions</a></p>
