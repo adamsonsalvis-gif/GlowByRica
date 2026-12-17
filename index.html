@@ -1874,29 +1874,9 @@
             .has-dropdown > a { justify-content: flex-start; padding-left: 2rem; padding-right: 2rem; }
             .dropdown-menu li a { text-align: left; padding-left: 2.5rem; padding-right: 2rem; }
 
-            /* Hero: logo nudged left, with the booking button beside it on the right */
-            .hero-logo { left: 37% !important; }
-            .hero-center {
-                display: block;
-                position: absolute;
-                top: 40%;
-                right: 5%;
-                bottom: auto;
-                margin: 0;
-                transform: translateY(-50%);
-                z-index: 2;
-            }
-            .hero-center .cta-button {
-                display: inline-block;
-                width: 118px;
-                padding: 0.8rem 0.6rem;
-                font-size: 0.7rem;
-                line-height: 1.45;
-                letter-spacing: 0.08em;
-                white-space: normal;
-                text-align: center;
-                border-radius: 30px;
-            }
+            /* No booking button in the hero on phones: Book Now always shows in the bar instead
+               (the script after the hero sees the hidden button and keeps book-in-bar on) */
+            .hero-center { display: none; }
         }
     </style>
     <!-- Structured data for search engines: who we are, where, and what we offer -->
