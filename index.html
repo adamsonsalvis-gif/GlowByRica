@@ -1818,6 +1818,61 @@
                 backdrop-filter: none !important;
             }
         }
+        /* ---------- Phones: booking button in the hero that moves into the top bar ----------
+           The bar is menu on the left, Instagram / Facebook / Book Now on the right. Book Now
+           stays folded away while the hero's "Book a Free Consultation" button is on screen,
+           and slides into the bar once that button has scrolled up under the bar
+           (the class book-in-bar is set by the small script after the hero). */
+        @media (max-width: 768px) {
+            .hamburger { order: -1; margin-left: 0; margin-right: auto; }
+            .header-left { order: 1; margin-right: 0; gap: 0.9rem; }
+            .header-left .header-book-btn { order: 3; }
+
+            .header-left .header-book-btn {
+                max-width: 0;
+                padding-left: 0;
+                padding-right: 0;
+                margin-left: -0.9rem; /* cancels the gap while folded, so the icons sit flush right */
+                opacity: 0;
+                overflow: hidden;
+                pointer-events: none;
+                transition: max-width 0.4s ease, padding 0.4s ease, margin 0.4s ease, opacity 0.3s ease;
+            }
+            header.book-in-bar .header-left .header-book-btn {
+                max-width: 120px;
+                padding-left: 0.9rem;
+                padding-right: 0.9rem;
+                margin-left: 0;
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            /* the menu opens from the left now, so its links line up on the left */
+            nav ul li a { text-align: left; }
+            .has-dropdown > a { justify-content: flex-start; padding-left: 2rem; padding-right: 2rem; }
+            .dropdown-menu li a { text-align: left; padding-left: 2.5rem; padding-right: 2rem; }
+
+            /* Hero: a little taller to fit the button under the words, on the right */
+            .hero { min-height: 460px; }
+            .hero-content h1 { bottom: 6.3rem !important; }
+            .hero-content p { bottom: 4.85rem !important; }
+            .hero-center {
+                display: block;
+                position: absolute;
+                top: auto;
+                right: 10%;
+                bottom: 1.4rem;
+                margin: 0;
+                transform: none;
+                z-index: 2;
+            }
+            .hero-center .cta-button {
+                display: inline-block;
+                padding: 0.75rem 1.4rem;
+                font-size: 0.72rem;
+                letter-spacing: 0.1em;
+            }
+        }
     </style>
     <!-- Structured data for search engines: who we are, where, and what we offer -->
     <script type="application/ld+json">
@@ -2055,6 +2110,28 @@
             </div>
         </div>
     </section>
+
+    <script>
+    // Phones: once the hero's booking button has scrolled up under the top bar, Book Now
+    // slides into the bar (the CSS only does this on phones)
+    (function () {
+        var header = document.querySelector('header');
+        var btn = document.querySelector('.hero-center .cta-button');
+        if (!header || !btn) return;
+        var waiting = false;
+        function check() {
+            waiting = false;
+            var r = btn.getBoundingClientRect();
+            var under = r.height === 0 || r.bottom < header.getBoundingClientRect().bottom;
+            header.classList.toggle('book-in-bar', under);
+        }
+        window.addEventListener('scroll', function () {
+            if (!waiting) { waiting = true; requestAnimationFrame(check); }
+        }, { passive: true });
+        window.addEventListener('resize', check);
+        check();
+    })();
+    </script>
 
     <!-- Services -->
     <section id="services" class="services">
