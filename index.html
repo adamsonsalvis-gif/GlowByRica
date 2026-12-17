@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Fetched immediately rather than waiting for CSS to discover it, so the
          intro splash is ready before the curtain is shown -->
-    <link rel="preload" as="image" href="images/intro-splash.jpg">
+    <link rel="preload" as="image" href="images/GLOW.png">
     <title>Aesthetics Derby | Dermal Fillers &amp; Facial Lines Treatment | Glow By Rica</title>
     <meta name="description" content="Nurse-led aesthetics clinic in Derby city centre. Dermal fillers and facial lines treatment from a registered nurse. Free consultations available.">
     <link rel="canonical" href="https://www.glowbyrica.com/">
@@ -250,58 +250,54 @@
         .hamburger.open span:nth-child(2) { opacity: 0; }
         .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-        /* ---------- Intro curtain (first visit reveal) ----------
-           One full-screen logo image, rendered as two halves that slide
-           apart -- so the logo itself splits down the middle like doors.
-           Both panels paint the SAME image at the same viewport position;
-           each just shows the half inside its own box, which is what makes
-           them read as one picture until they part. */
+        /* ---------- Intro (first visit reveal) ----------
+           The logo sits large in the middle of a marble screen, then glides
+           into its own place in the hero while the marble fades away. */
         .intro-curtain {
             position: fixed;
             inset: 0;
             z-index: 9999;
-            overflow: hidden;
-            /* No background here: the container must stay transparent so the
-               page shows through as the two panels slide apart.
-               backdrop-filter blurs whatever is behind it -- i.e. the page --
-               and clears as the doors open, so the site pulls into focus. */
-            -webkit-backdrop-filter: blur(14px);
-            backdrop-filter: blur(14px);
-            transition: -webkit-backdrop-filter 1.15s ease, backdrop-filter 1.15s ease;
-        }
-
-        .intro-curtain.open {
-            -webkit-backdrop-filter: blur(0px);
-            backdrop-filter: blur(0px);
         }
 
         .intro-curtain.done { display: none; }
+        .intro-curtain.open { pointer-events: none; }
 
-        /* Both halves are full-size copies of the same image in the same
-           place, each clipped to show only its half. Alignment is therefore
-           automatic -- no viewport-unit maths, which is what broke on mobile
-           where 100vh is the toolbar-less height, not the visible one. */
-        .intro-panel {
+        .intro-bg {
             position: absolute;
             inset: 0;
-            /* Fallback tone, the same #FAF6F1 as the splash marble: without it the
-               panels are transparent until the image decodes, so the page
-               flashes through for a frame at load. */
-            background-color: #FAF6F1;
-            background-image: url('images/intro-splash.jpg');
-            background-repeat: no-repeat;
-            background-position: center center;
-            background-size: cover;
-            transition: transform 0.85s cubic-bezier(0.76, 0, 0.24, 1);
+            background: #FAF6F1 url('images/marble.jpg') center center / cover no-repeat;
+            /* about half of the page's warming, so it leans towards the page colour but stays light */
+            filter: sepia(0.13) brightness(0.985);
+            transition: opacity 1s ease 0.15s;
         }
 
-        /* Clipped on the same box, so the seam is exact with no rounding gap */
-        .intro-top { -webkit-clip-path: inset(0 0 50% 0); clip-path: inset(0 0 50% 0); }
-        .intro-bottom { -webkit-clip-path: inset(50% 0 0 0); clip-path: inset(50% 0 0 0); }
+        .intro-logo {
+            position: absolute;
+            /* centred without a transform, which is left free for the glide */
+            left: calc(50% - min(32vw, 20vh));
+            top: calc(50% - min(45.25vw, 28.3vh));
+            width: min(64vw, 40vh);
+            height: auto;
+            transform-origin: top left;
+            transition: transform 1.1s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.6s ease;
+        }
 
-        /* Opening state */
-        .intro-curtain.open .intro-top { transform: translateY(-100%); }
-        .intro-curtain.open .intro-bottom { transform: translateY(100%); }
+
+        .intro-curtain.open .intro-bg { opacity: 0; }
+
+        /* the real logo stays hidden until the moving one has landed on it */
+        html.intro-playing .hero-logo { visibility: hidden; }
+
+        /* no scroll fade/slide on the hero during the intro: the logo aims at where the real one
+           sits, so the hero must not still be moving when that is measured */
+        html.intro-playing section.hero { opacity: 1 !important; transform: none !important; transition: none !important; }
+
+        /* Words, button and everything below stay hidden until the wave in the intro script */
+        html.intro-words-wait .hero-content h1,
+        html.intro-words-wait .hero-content p,
+        html.intro-words-wait .hero-center { opacity: 0; transition: none; }
+
+        html.intro-rest-wait section:not(.hero) { opacity: 0 !important; transition: none !important; }
 
         @media (prefers-reduced-motion: reduce) {
             .intro-curtain { display: none; }
@@ -1874,14 +1870,15 @@
     </script>
 </head>
 <body>
-    <!-- Intro curtain: shown once per visit, then splits open -->
+    <!-- Intro: shown once per visit, then the logo glides into the hero -->
     <div class="intro-curtain" id="introCurtain">
-        <div class="intro-panel intro-top"></div>
-        <div class="intro-panel intro-bottom"></div>
+        <div class="intro-bg"></div>
+        <img class="intro-logo" src="images/GLOW.png" alt="" width="1414" height="2000">
     </div>
     <script>
     (function() {
         var curtain = document.getElementById('introCurtain');
+        var root = document.documentElement;
         var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         // Runs before paint so a returning visitor never sees a flash
@@ -1891,27 +1888,79 @@
         }
 
         sessionStorage.setItem('gbrIntroSeen', '1');
-        document.documentElement.style.overflow = 'hidden';
+        root.classList.add('intro-playing', 'intro-words-wait', 'intro-rest-wait');
+        // Keep the scrollbar's space while scrolling is locked, so nothing
+        // shifts sideways just after the logo has landed
+        root.style.scrollbarGutter = 'stable';
+        root.style.overflow = 'hidden';
 
-        function open() {
-            curtain.classList.add('open');
-            // Scroll stays locked until the doors have finished. Releasing it
-            // as the slide starts makes the scrollbar reappear, which narrows
-            // the viewport ~15px and visibly shifts the centred image left.
+        // Once the logo has passed, the words rise into view in a wave from the bottom
+        // of the screen to the top
+        function wave() {
+            var sections = document.querySelectorAll('section');
+            var items = Array.prototype.filter.call(document.querySelectorAll(
+                '.hero-content h1, .hero-content p, .hero-center, #services .section-title, ' +
+                '#services .section-divider, #services .intro-lead, #services .intro-sub, #services .service-card'
+            ), function(el) { return el.getBoundingClientRect().top < window.innerHeight; });
+            items.sort(function(a, b) { return b.getBoundingClientRect().top - a.getBoundingClientRect().top; });
+
+            // show the sections at once, so only the wave does the fading
+            var saved = Array.prototype.map.call(sections, function(s) {
+                var t = s.style.transition;
+                s.style.transition = 'none';
+                return t;
+            });
+            items.forEach(function(el, i) {
+                if (!el.animate) return;
+                el.animate(
+                    // 'translate', not 'transform': the button and headings are positioned with their
+                    // own transforms, and overriding those made them jump into place at the end
+                    [{ opacity: 0, translate: '0 22px' }, { opacity: 1, translate: '0 0' }],
+                    { duration: 650, delay: 550 + i * 85, easing: 'cubic-bezier(0.33, 1, 0.68, 1)', fill: 'backwards' }
+                );
+            });
+            root.classList.remove('intro-words-wait', 'intro-rest-wait');
             setTimeout(function() {
-                curtain.classList.add('done');
-                document.documentElement.style.overflow = '';
-            }, 1000); // a little longer than the 0.85s door slide in the CSS
+                Array.prototype.forEach.call(sections, function(s, i) { s.style.transition = saved[i]; });
+            }, 100);
         }
 
-        // Hold the logo for a beat, then open. Safety net in case 'load'
+        function open() {
+            var logo = curtain.querySelector('.intro-logo');
+            var target = document.querySelector('.hero-logo');
+            var from = logo.getBoundingClientRect();
+            var to = target && target.getBoundingClientRect();
+            curtain.classList.add('open');
+            wave();
+            if (to && from.width && to.width && to.bottom > 0 && to.top < window.innerHeight) {
+                logo.style.transform = 'translate(' + (to.left - from.left) + 'px,' + (to.top - from.top) + 'px) scale(' + (to.width / from.width) + ')';
+            } else {
+                logo.style.opacity = '0'; // hero logo not on screen: just fade
+            }
+            // Swap to the real logo only once the glide has really finished (a slow phone
+            // can start it late); the timer is a fallback in case that event never comes
+            var finished = false;
+            function finish() {
+                if (finished) return;
+                finished = true;
+                root.classList.remove('intro-playing');
+                curtain.classList.add('done');
+                root.style.overflow = '';
+            }
+            logo.addEventListener('transitionend', function(e) {
+                if (e.propertyName === 'transform') finish();
+            });
+            setTimeout(finish, 1900);
+        }
+
+        // Hold the logo for a beat, then glide. Safety net in case 'load'
         // never fires (slow image, cached oddity) so the site can't stay
         // covered.
         var opened = false;
         function go() {
             if (opened) return;
             opened = true;
-            setTimeout(open, 300);
+            setTimeout(open, 450);
         }
 
         window.addEventListener('load', go);
