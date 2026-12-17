@@ -1707,7 +1707,7 @@
                 backdrop-filter: none;
                 -webkit-mask-image:
                     linear-gradient(#000, #000),
-                    linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.6) 30%, rgba(0,0,0,0.22) 65%, rgba(0,0,0,0) 100%),
+                    linear-gradient(transparent, transparent), /* no faded edge under the bar */
                     linear-gradient(#000, #000),
                     linear-gradient(to right, transparent, #000),
                     linear-gradient(to left, transparent, #000),
@@ -1716,7 +1716,7 @@
                     radial-gradient(ellipse var(--fs) var(--f) at 0 0, #000 0%, transparent 100%);
                 mask-image:
                     linear-gradient(#000, #000),
-                    linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.6) 30%, rgba(0,0,0,0.22) 65%, rgba(0,0,0,0) 100%),
+                    linear-gradient(transparent, transparent), /* no faded edge under the bar */
                     linear-gradient(#000, #000),
                     linear-gradient(to right, transparent, #000),
                     linear-gradient(to left, transparent, #000),
@@ -1877,6 +1877,11 @@
             /* No booking button in the hero on phones: Book Now always shows in the bar instead
                (the script after the hero sees the hidden button and keeps book-in-bar on) */
             .hero-center { display: none; }
+        }
+        /* Phones (computers: see the header mask): no soft faded edge under the top bar or the open menu - a clean edge instead
+           (the bar still turns slightly see-through as you scroll) */
+        @media (max-width: 768px) {
+            header::after, nav ul::after, nav.mobile-open::after { display: none !important; }
         }
     </style>
     <!-- Structured data for search engines: who we are, where, and what we offer -->
