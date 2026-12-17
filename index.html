@@ -341,6 +341,7 @@
             flex: 1;
         }
 
+
         /* Laid out at the hover size (445px = 420 x 1.06) and scaled DOWN to
            420px at rest, so the raster is never stretched past its native
            resolution on hover -- upscaling the 420px raster was what made the
@@ -1372,7 +1373,6 @@
                 position: static;
                 padding: 0 !important;
             }
-
             .hero-logo {
                 position: absolute !important;
                 top: 40% !important;
@@ -1561,6 +1561,8 @@
             .section-title { font-size: 2rem; }
             /* height, not width: the 900px rule sets height with !important */
             .hero-logo { height: 300px !important; }
+            /* shorter hero on phones, so the headline sits closer under the logo */
+            .hero { min-height: 390px; }
         }
 
         /* A quick, gentle fade-in whenever a page opens.
