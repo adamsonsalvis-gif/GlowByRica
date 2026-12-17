@@ -1098,7 +1098,8 @@
         /* Booking section at the bottom: full-width burgundy, laid out like the home page's
            "Get In Touch" - heading and gold line on top, then "Send a Message" and the form */
         .book-section {
-            background-color: #3A0D0D;
+            /* deepens towards the bottom so it melts into the darker footer, no hard line */
+            background: linear-gradient(to bottom, #3A0D0D 0%, #3A0D0D calc(100% - 140px), #2a0808 100%);
             color: #FAF3EB;
             padding: 4rem 2rem;
             margin-top: 3rem;

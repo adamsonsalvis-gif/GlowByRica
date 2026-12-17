@@ -212,7 +212,9 @@ const observer = new IntersectionObserver((entries) => {
     });
 }, { threshold: 0.1, rootMargin: '0px 0px -80px 0px' });
 
-document.querySelectorAll('section').forEach(section => {
+// (not the burgundy booking section on the treatment pages: fading or sliding the whole
+// block showed its edge against the footer for a moment, so it stays put)
+document.querySelectorAll('section:not(.book-section)').forEach(section => {
     section.style.opacity = '0';
     section.style.transform = 'translateY(20px)';
     section.style.transition = 'opacity 1s ease, transform 1s ease';
