@@ -145,7 +145,10 @@ document.querySelectorAll('.custom-select').forEach(select => {
     const options = select.querySelectorAll('.custom-select-options li');
     const hiddenInput = select.parentElement.querySelector('input[type="hidden"]');
 
-    trigger.addEventListener('click', (e) => {
+    // The whole box opens it, not just the words: the right-hand part (where the arrow is)
+    // is padding outside the text, and taps there used to do nothing
+    select.addEventListener('click', (e) => {
+        if (e.target.closest('.custom-select-options')) return; // picking an option is handled below
         e.stopPropagation();
         document.querySelectorAll('.custom-select.open').forEach(s => { if (s !== select) s.classList.remove('open'); });
         select.classList.toggle('open');
