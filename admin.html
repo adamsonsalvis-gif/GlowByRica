@@ -299,7 +299,7 @@
         .dob-picker { display: grid; grid-template-columns: 1fr 1.75fr 1.15fr; gap: 0.4rem; }
         .modal-card .dob-picker select { padding-left: 0.5rem; padding-right: 0.2rem; }
         .client-dob-line { font-size: 0.85rem; color: #6B1D1D; margin-bottom: 1.5rem; }
-        .client-dob-line button { background: none; border: none; padding: 0; font: inherit; color: #6B1D1D; text-decoration: underline; cursor: pointer; }
+        .profile-actions { display: flex; gap: 0.6rem; flex-shrink: 0; }
 
         /* ---------- Calendar ---------- */
         .calendar-layout {
@@ -1612,10 +1612,10 @@
                     <div id="client-profile-panel" style="display:none;">
                         <div class="topbar">
                             <h2 id="client-profile-name">Client</h2>
-                            <button class="btn btn-outline" id="client-back-btn"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                            <div class="profile-actions">                                <button class="btn" id="client-edit-btn"><i class="fa-solid fa-pen"></i> Edit</button>                                <button class="btn btn-outline" id="client-back-btn"><i class="fa-solid fa-arrow-left"></i> Back</button>                            </div>
                         </div>
                         <p id="client-profile-contact" style="font-size:0.85rem; color:#6B1D1D; margin-top:-1.3rem; margin-bottom: 0.3rem;"></p>
-                        <p class="client-dob-line"><span id="client-profile-dob"></span> <button type="button" id="client-dob-btn">Add date of birth</button></p>
+                        <p class="client-dob-line" id="client-profile-dob"></p>
                         <div class="panel-grid">
                             <div class="panel">
                                 <h3>Forms &amp; Consents</h3>
@@ -1870,16 +1870,22 @@
         </div>
     </div>
 
-    <!-- Date of birth for a client who already has a profile -->
-    <div class="modal-overlay" id="dob-modal-overlay">
+    <!-- Edit a client who already has a profile. The name is not editable here: appointments,
+         forms and photos are all matched to the client by name. -->
+    <div class="modal-overlay" id="edit-client-modal-overlay">
         <div class="modal-card">
-            <h3>Date of birth</h3>
-            <p class="modal-error" id="dob-error"></p>
-            <p class="resched-current"><strong id="dob-who"></strong></p>
+            <h3>Edit Client</h3>
+            <p class="modal-error" id="edit-client-error"></p>
+            <p class="resched-current"><strong id="edit-client-who"></strong></p>
+            <label>Phone</label>
+            <input type="tel" id="edit-client-phone">
+            <label>Email</label>
+            <input type="email" id="edit-client-email">
+            <label>Date of birth</label>
             <div class="dob-picker" id="edit-client-dob"></div>
             <div class="modal-actions">
-                <button class="btn btn-outline" id="cancel-dob">Cancel</button>
-                <button class="btn" id="save-dob">Save</button>
+                <button class="btn btn-outline" id="cancel-edit-client">Cancel</button>
+                <button class="btn" id="save-edit-client">Save</button>
             </div>
         </div>
     </div>
@@ -4197,12 +4203,15 @@
                         <td>${ageFrom(c.dob) ?? '-'}</td>
                         <td>${c.count}</td>
                         <td>${formatDate(c.last.slice(0, 10))}</td>
-                        <td><button class="icon-btn" data-client="${escapeAttr(c.name)}" title="Open profile"><i class="fa-solid fa-folder-open"></i></button><button class="icon-btn" data-aftercare-client="${escapeAttr(c.name)}" title="Send aftercare leaflet"><i class="fa-solid fa-envelope-open-text"></i></button></td>
+                        <td><button class="icon-btn" data-client="${escapeAttr(c.name)}" title="Open profile"><i class="fa-solid fa-folder-open"></i></button><button class="icon-btn" data-edit-client="${escapeAttr(c.name)}" title="Edit details"><i class="fa-solid fa-pen"></i></button><button class="icon-btn" data-aftercare-client="${escapeAttr(c.name)}" title="Send aftercare leaflet"><i class="fa-solid fa-envelope-open-text"></i></button></td>
                     </tr>`).join('')
                 : '<tr><td colspan="5" class="empty-state">No clients yet — profiles appear when a form is saved.</td></tr>';
 
             tbody.querySelectorAll("[data-aftercare-client]").forEach(btn => {
                 btn.addEventListener("click", () => sendAftercareForClient(btn.dataset.aftercareClient));
+            });
+            tbody.querySelectorAll('[data-edit-client]').forEach(btn => {
+                btn.addEventListener('click', () => openEditClient(btn.dataset.editClient));
             });
             tbody.querySelectorAll('[data-client]').forEach(btn => {
                 btn.addEventListener('click', () => openClientProfile(btn.dataset.client));
@@ -4240,7 +4249,7 @@
             clientsListPanel.style.display = 'none';
             clientProfilePanel.style.display = 'block';
             document.getElementById('client-profile-name').textContent = name;
-            showClientDob(null); // never the previous client's while this one loads
+            showClientDetails({}); // never the previous client's while this one loads
 
             const [formsRes, apptsRes, clientRes] = await Promise.all([
                 supabaseClient.from('consent_records').select('id, template_key, created_at, edit_history:data->edit_history')
@@ -4250,10 +4259,7 @@
                 supabaseClient.from('clients').select('*').eq('name', name).maybeSingle()
             ]);
 
-            const contact = clientRes.data || {};
-            document.getElementById('client-profile-contact').textContent =
-                [contact.phone, contact.email].filter(Boolean).join(' · ');
-            showClientDob(contact.date_of_birth);
+            showClientDetails(clientRes.data || {});
 
             loadClientPhotos(name);
 
@@ -4733,12 +4739,14 @@ document.getElementById('client-aftercare-btn').addEventListener('click', () => 
                 : error.message;
         }
 
+        // The contact line and date of birth under the name on a client's profile
         let currentClientDob = null;
-        function showClientDob(iso) {
-            currentClientDob = iso || null;
+        function showClientDetails(client) {
+            currentClientDob = client.date_of_birth || null;
+            document.getElementById('client-profile-contact').textContent =
+                [client.phone, client.email].filter(Boolean).join(' · ');
             document.getElementById('client-profile-dob').textContent =
-                iso ? `Date of birth: ${formatDate(iso)} (age ${ageFrom(iso)})` : '';
-            document.getElementById('client-dob-btn').textContent = iso ? 'Change' : 'Add date of birth';
+                currentClientDob ? `Date of birth: ${formatDate(currentClientDob)} (age ${ageFrom(currentClientDob)})` : '';
         }
 
         const newClientDob = document.getElementById('new-client-dob');
@@ -4746,35 +4754,55 @@ document.getElementById('client-aftercare-btn').addEventListener('click', () => 
         setUpDobPicker(newClientDob);
         setUpDobPicker(editClientDob);
 
-        const dobModal = document.getElementById('dob-modal-overlay');
-        const dobError = document.getElementById('dob-error');
+        // ---------- Edit a client's details (from the list or their profile) ----------
+        const editClientModal = document.getElementById('edit-client-modal-overlay');
+        const editClientError = document.getElementById('edit-client-error');
+        const editClientPhone = document.getElementById('edit-client-phone');
+        const editClientEmail = document.getElementById('edit-client-email');
+        let editingClient = null; // { name, date_of_birth } as they were when the box opened
 
-        document.getElementById('client-dob-btn').addEventListener('click', () => {
-            document.getElementById('dob-who').textContent = currentClientName;
-            dobError.classList.remove('active');
-            setDob(editClientDob, currentClientDob);
-            dobModal.classList.add('active');
+        async function openEditClient(name) {
+            // Read the details fresh. If that fails, don't open: saving empty boxes would wipe them.
+            const { data, error } = await supabaseClient.from('clients').select('*').eq('name', name).maybeSingle();
+            if (error) { alert('Could not open this client: ' + error.message); return; }
+            const client = data || {}; // someone known only from a saved form has no row yet
+            editingClient = { name, date_of_birth: client.date_of_birth || null };
+            document.getElementById('edit-client-who').textContent = name;
+            editClientPhone.value = client.phone || '';
+            editClientEmail.value = client.email || '';
+            setDob(editClientDob, client.date_of_birth);
+            editClientError.classList.remove('active');
+            editClientModal.classList.add('active');
+        }
+
+        document.getElementById('client-edit-btn').addEventListener('click', () => {
+            if (currentClientName) openEditClient(currentClientName);
         });
 
-        document.getElementById('cancel-dob').addEventListener('click', () => dobModal.classList.remove('active'));
+        document.getElementById('cancel-edit-client').addEventListener('click', () => editClientModal.classList.remove('active'));
 
-        document.getElementById('save-dob').addEventListener('click', async () => {
-            const name = currentClientName;
+        document.getElementById('save-edit-client').addEventListener('click', async () => {
+            const { name, date_of_birth: dobBefore } = editingClient;
             const dob = readDob(editClientDob);
             let message = dob.error;
+            const details = {
+                name,
+                phone: editClientPhone.value.trim() || null,
+                email: editClientEmail.value.trim() || null
+            };
             if (!message) {
-                // upsert: someone known only from a saved form may not have a profile row yet
-                const { error } = await supabaseClient.from('clients')
-                    .upsert({ name, date_of_birth: dob.value }, { onConflict: 'name' });
+                // Only sent when changed, so phone and email can be saved without it
+                if (dob.value !== dobBefore) details.date_of_birth = dob.value;
+                const { error } = await supabaseClient.from('clients').upsert(details, { onConflict: 'name' });
                 if (error) message = dobSaveError(error);
             }
             if (message) {
-                dobError.textContent = message;
-                dobError.classList.add('active');
+                editClientError.textContent = message;
+                editClientError.classList.add('active');
                 return;
             }
-            dobModal.classList.remove('active');
-            if (currentClientName === name) showClientDob(dob.value);
+            editClientModal.classList.remove('active');
+            if (currentClientName === name) showClientDetails({ ...details, date_of_birth: dob.value });
             loadClients();
         });
 
