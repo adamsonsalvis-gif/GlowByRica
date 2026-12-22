@@ -295,6 +295,12 @@
         .status-pending { background: rgba(201,164,99,0.2); color: #8a6a2b; }
         .status-expired { background: rgba(178,58,58,0.15); color: #b23a3a; }
 
+        /* ---------- Date of birth ---------- */
+        .dob-picker { display: grid; grid-template-columns: 1fr 1.75fr 1.15fr; gap: 0.4rem; }
+        .modal-card .dob-picker select { padding-left: 0.5rem; padding-right: 0.2rem; }
+        .client-dob-line { font-size: 0.85rem; color: #6B1D1D; margin-bottom: 1.5rem; }
+        .client-dob-line button { background: none; border: none; padding: 0; font: inherit; color: #6B1D1D; text-decoration: underline; cursor: pointer; }
+
         /* ---------- Calendar ---------- */
         .calendar-layout {
             display: grid;
@@ -1589,13 +1595,14 @@
                                 <thead>
                                     <tr>
                                         <th class="sortable" data-sort="name" role="button" tabindex="0" title="Sort by name">Name <span class="sort-arrow"></span></th>
+                                        <th>Age</th>
                                         <th>Forms</th>
                                         <th class="sortable" data-sort="activity" role="button" tabindex="0" title="Sort by last activity">Last Activity <span class="sort-arrow"></span></th>
                                         <th></th>
                                     </tr>
                                 </thead>
                                 <tbody id="clients-tbody">
-                                    <tr><td colspan="4" class="empty-state">Loading…</td></tr>
+                                    <tr><td colspan="5" class="empty-state">Loading…</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -1607,7 +1614,8 @@
                             <h2 id="client-profile-name">Client</h2>
                             <button class="btn btn-outline" id="client-back-btn"><i class="fa-solid fa-arrow-left"></i> Back</button>
                         </div>
-                        <p id="client-profile-contact" style="font-size:0.85rem; color:#6B1D1D; margin-top:-1.3rem; margin-bottom:1.5rem;"></p>
+                        <p id="client-profile-contact" style="font-size:0.85rem; color:#6B1D1D; margin-top:-1.3rem; margin-bottom: 0.3rem;"></p>
+                        <p class="client-dob-line"><span id="client-profile-dob"></span> <button type="button" id="client-dob-btn">Add date of birth</button></p>
                         <div class="panel-grid">
                             <div class="panel">
                                 <h3>Forms &amp; Consents</h3>
@@ -1853,9 +1861,25 @@
             <input type="tel" id="new-client-phone">
             <label>Email (optional)</label>
             <input type="email" id="new-client-email">
+            <label>Date of birth (optional)</label>
+            <div class="dob-picker" id="new-client-dob"></div>
             <div class="modal-actions">
                 <button class="btn btn-outline" id="cancel-client-modal">Cancel</button>
                 <button class="btn" id="save-client">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Date of birth for a client who already has a profile -->
+    <div class="modal-overlay" id="dob-modal-overlay">
+        <div class="modal-card">
+            <h3>Date of birth</h3>
+            <p class="modal-error" id="dob-error"></p>
+            <p class="resched-current"><strong id="dob-who"></strong></p>
+            <div class="dob-picker" id="edit-client-dob"></div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" id="cancel-dob">Cancel</button>
+                <button class="btn" id="save-dob">Save</button>
             </div>
         </div>
     </div>
@@ -4124,13 +4148,13 @@
 
         async function loadClients() {
             const [clientRes, formRes] = await Promise.all([
-                supabaseClient.from('clients').select('name, created_at').order('created_at', { ascending: false }),
+                supabaseClient.from('clients').select('*').order('created_at', { ascending: false }),
                 supabaseClient.from('consent_records').select('client_name, created_at').order('created_at', { ascending: false })
             ]);
 
             const clients = new Map();
             (clientRes.data || []).forEach(c => {
-                clients.set(c.name, { count: 0, last: c.created_at });
+                clients.set(c.name, { count: 0, last: c.created_at, dob: c.date_of_birth });
             });
             (formRes.data || []).forEach(r => {
                 if (!clients.has(r.client_name)) clients.set(r.client_name, { count: 0, last: r.created_at });
@@ -4139,7 +4163,7 @@
                 if (r.created_at > m.last) m.last = r.created_at;
             });
 
-            clientListRows = Array.from(clients.entries()).map(([name, c]) => ({ name, count: c.count, last: c.last }));
+            clientListRows = Array.from(clients.entries()).map(([name, c]) => ({ name, count: c.count, last: c.last, dob: c.dob }));
             renderClientsTable();
         }
 
@@ -4147,7 +4171,7 @@
         // Click "Name" or "Last Activity" to sort by it; click again to flip the
         // direction. The choice is remembered on this device, so the list comes
         // back the way she left it.
-        let clientListRows = []; // [{ name, count, last }]
+        let clientListRows = []; // [{ name, count, last, dob }]
         let clientSort = { key: 'activity', dir: 'desc' }; // newest activity first until she chooses
 
         try {
@@ -4170,11 +4194,12 @@
                 ? rows.map(c => `
                     <tr>
                         <td>${escapeHtml(c.name)}</td>
+                        <td>${ageFrom(c.dob) ?? '-'}</td>
                         <td>${c.count}</td>
                         <td>${formatDate(c.last.slice(0, 10))}</td>
                         <td><button class="icon-btn" data-client="${escapeAttr(c.name)}" title="Open profile"><i class="fa-solid fa-folder-open"></i></button><button class="icon-btn" data-aftercare-client="${escapeAttr(c.name)}" title="Send aftercare leaflet"><i class="fa-solid fa-envelope-open-text"></i></button></td>
                     </tr>`).join('')
-                : '<tr><td colspan="4" class="empty-state">No clients yet — profiles appear when a form is saved.</td></tr>';
+                : '<tr><td colspan="5" class="empty-state">No clients yet — profiles appear when a form is saved.</td></tr>';
 
             tbody.querySelectorAll("[data-aftercare-client]").forEach(btn => {
                 btn.addEventListener("click", () => sendAftercareForClient(btn.dataset.aftercareClient));
@@ -4215,18 +4240,20 @@
             clientsListPanel.style.display = 'none';
             clientProfilePanel.style.display = 'block';
             document.getElementById('client-profile-name').textContent = name;
+            showClientDob(null); // never the previous client's while this one loads
 
             const [formsRes, apptsRes, clientRes] = await Promise.all([
                 supabaseClient.from('consent_records').select('id, template_key, created_at, edit_history:data->edit_history')
                     .eq('client_name', name).order('created_at', { ascending: false }),
                 supabaseClient.from('appointments').select('id, client_name, client_email, treatment, appointment_date, appointment_time, status, notes, review_requested_at')
                     .eq('client_name', name).order('appointment_date', { ascending: false }).limit(10),
-                supabaseClient.from('clients').select('phone, email').eq('name', name).maybeSingle()
+                supabaseClient.from('clients').select('*').eq('name', name).maybeSingle()
             ]);
 
             const contact = clientRes.data || {};
             document.getElementById('client-profile-contact').textContent =
                 [contact.phone, contact.email].filter(Boolean).join(' · ');
+            showClientDob(contact.date_of_birth);
 
             loadClientPhotos(name);
 
@@ -4387,6 +4414,7 @@ document.getElementById('client-aftercare-btn').addEventListener('click', () => 
         document.getElementById('client-attach-medical').addEventListener('click', () => {
             openConsentForm('medical', {
                 patient_name: currentClientName,
+                dob: currentClientDob ? currentClientDob.split('-').reverse().join('/') : '', // from their profile, as DD/MM/YYYY
                 form_date: new Date().toLocaleDateString('en-GB')
             }, 'clients');
         });
@@ -4659,6 +4687,97 @@ document.getElementById('client-aftercare-btn').addEventListener('click', () => 
             loadMfaStatus();
         });
 
+        // ---------- Date of birth and age ----------
+        // Day / Month / Year dropdowns: quicker for a birthday than paging a calendar back decades
+        function setUpDobPicker(el) {
+            const year = new Date().getFullYear();
+            const select = (label, options) => `<select aria-label="${label} of birth"><option value="">${label}</option>${options}</select>`;
+            const range = (from, to, step) => {
+                let html = '';
+                for (let n = from; n !== to + step; n += step) html += `<option value="${n}">${n}</option>`;
+                return html;
+            };
+            el.innerHTML = select('Day', range(1, 31, 1))
+                + select('Month', calMonthNames.map((m, i) => `<option value="${i + 1}">${m}</option>`).join(''))
+                + select('Year', range(year, 1920, -1));
+        }
+
+        function setDob(el, iso) {
+            const [y, m, d] = (iso || '').split('-').map(Number);
+            const [day, month, year] = el.querySelectorAll('select');
+            day.value = d || ''; month.value = m || ''; year.value = y || '';
+        }
+
+        // Returns { value: 'YYYY-MM-DD' }, { value: null } when left empty, or { error }
+        function readDob(el) {
+            const [d, m, y] = Array.from(el.querySelectorAll('select')).map(s => Number(s.value));
+            if (!d && !m && !y) return { value: null };
+            if (!d || !m || !y) return { error: 'Please choose the day, month and year of birth.' };
+            const date = new Date(y, m - 1, d);
+            if (date.getMonth() !== m - 1 || date > new Date()) return { error: "That date of birth isn't a real date. Please check it." };
+            return { value: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` };
+        }
+
+        function ageFrom(iso) {
+            if (!iso) return null;
+            const [y, m, d] = iso.split('-').map(Number);
+            const today = new Date();
+            const hadBirthday = today.getMonth() + 1 > m || (today.getMonth() + 1 === m && today.getDate() >= d);
+            return today.getFullYear() - y - (hadBirthday ? 0 : 1);
+        }
+
+        // The column is added by supabase/client-date-of-birth.sql
+        function dobSaveError(error) {
+            return /date_of_birth/.test(error.message || '')
+                ? "The date of birth can't be saved yet: run client-date-of-birth.sql in Supabase first."
+                : error.message;
+        }
+
+        let currentClientDob = null;
+        function showClientDob(iso) {
+            currentClientDob = iso || null;
+            document.getElementById('client-profile-dob').textContent =
+                iso ? `Date of birth: ${formatDate(iso)} (age ${ageFrom(iso)})` : '';
+            document.getElementById('client-dob-btn').textContent = iso ? 'Change' : 'Add date of birth';
+        }
+
+        const newClientDob = document.getElementById('new-client-dob');
+        const editClientDob = document.getElementById('edit-client-dob');
+        setUpDobPicker(newClientDob);
+        setUpDobPicker(editClientDob);
+
+        const dobModal = document.getElementById('dob-modal-overlay');
+        const dobError = document.getElementById('dob-error');
+
+        document.getElementById('client-dob-btn').addEventListener('click', () => {
+            document.getElementById('dob-who').textContent = currentClientName;
+            dobError.classList.remove('active');
+            setDob(editClientDob, currentClientDob);
+            dobModal.classList.add('active');
+        });
+
+        document.getElementById('cancel-dob').addEventListener('click', () => dobModal.classList.remove('active'));
+
+        document.getElementById('save-dob').addEventListener('click', async () => {
+            const name = currentClientName;
+            const dob = readDob(editClientDob);
+            let message = dob.error;
+            if (!message) {
+                // upsert: someone known only from a saved form may not have a profile row yet
+                const { error } = await supabaseClient.from('clients')
+                    .upsert({ name, date_of_birth: dob.value }, { onConflict: 'name' });
+                if (error) message = dobSaveError(error);
+            }
+            if (message) {
+                dobError.textContent = message;
+                dobError.classList.add('active');
+                return;
+            }
+            dobModal.classList.remove('active');
+            if (currentClientName === name) showClientDob(dob.value);
+            loadClients();
+        });
+
         // New Client modal
         const clientModal = document.getElementById('client-modal-overlay');
         document.getElementById('open-client-modal').addEventListener('click', () => {
@@ -4680,14 +4799,22 @@ document.getElementById('client-aftercare-btn').addEventListener('click', () => 
                 return;
             }
 
+            const dob = readDob(newClientDob);
+            if (dob.error) {
+                errorEl.textContent = dob.error;
+                errorEl.classList.add('active');
+                return;
+            }
+
             const { error } = await supabaseClient.from('clients').insert({
                 name,
                 phone: phone || null,
-                email: email || null
+                email: email || null,
+                ...(dob.value ? { date_of_birth: dob.value } : {})
             });
 
             if (error) {
-                errorEl.textContent = error.code === '23505' ? 'A client with this name already exists.' : error.message;
+                errorEl.textContent = error.code === '23505' ? 'A client with this name already exists.' : dobSaveError(error);
                 errorEl.classList.add('active');
                 return;
             }
@@ -4697,6 +4824,7 @@ document.getElementById('client-aftercare-btn').addEventListener('click', () => 
             document.getElementById('new-client-name').value = '';
             document.getElementById('new-client-phone').value = '';
             document.getElementById('new-client-email').value = '';
+            setDob(newClientDob, null);
             loadClients();
         });
     </script>
