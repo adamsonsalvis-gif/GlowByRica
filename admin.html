@@ -314,12 +314,35 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 1.2rem;
+            margin-bottom: 0.6rem;
         }
 
-        .calendar-nav h3 {
+        .cal-pick { display: flex; gap: 0.5rem; }
+
+        .cal-pick select {
             font-family: "Cinzel", serif;
-            font-size: 1.05rem;
+            font-size: 1rem;
+            color: #3A0D0D;
+            background: #FAF3EB;
+            border: 1px solid rgba(58,13,13,0.1);
+            border-radius: 8px;
+            padding: 0.35rem 0.5rem;
+            cursor: pointer;
+        }
+
+        .cal-pick select:focus-visible { outline: 2px solid #C9A463; outline-offset: 1px; }
+
+        /* Hidden (but still holding its space, so the grid doesn't jump) on the current month */
+        .cal-today {
+            display: block;
+            margin: 0 auto 0.8rem;
+            background: none;
+            border: none;
+            font: inherit;
+            font-size: 0.75rem;
+            color: #6B1D1D;
+            text-decoration: underline;
+            cursor: pointer;
         }
 
         .calendar-nav button {
@@ -1443,10 +1466,14 @@
                     <div class="calendar-layout">
                         <div class="calendar-card">
                             <div class="calendar-nav">
-                                <button id="cal-prev"><i class="fa-solid fa-chevron-left"></i></button>
-                                <h3 id="cal-month-label">July 2026</h3>
-                                <button id="cal-next"><i class="fa-solid fa-chevron-right"></i></button>
+                                <button id="cal-prev" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
+                                <div class="cal-pick">
+                                    <select id="cal-month" aria-label="Month"></select>
+                                    <select id="cal-year" aria-label="Year"></select>
+                                </div>
+                                <button id="cal-next" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button>
                             </div>
+                            <button type="button" class="cal-today" id="cal-today">Back to today</button>
                             <div class="calendar-grid" id="calendar-grid">
                                 <div class="day-label">Mon</div>
                                 <div class="day-label">Tue</div>
@@ -1645,7 +1672,7 @@
             </div>
             <label>Treatment</label>
             <input type="text" id="appt-treatment" placeholder="e.g. Anti-wrinkle">
-            <label>Date</label>
+            <label>Date of treatment</label>
             <input type="date" id="appt-date">
             <label>Time</label>
             <input type="time" id="appt-time">
@@ -2185,12 +2212,31 @@
         let calendarViewYear = now.getFullYear();
         let calendarViewMonth = now.getMonth(); // 0-indexed
 
+        const calMonthSelect = document.getElementById('cal-month');
+        const calYearSelect = document.getElementById('cal-year');
+        const calTodayBtn = document.getElementById('cal-today');
+
+        ['January','February','March','April','May','June','July','August','September','October','November','December']
+            .forEach((name, i) => calMonthSelect.add(new Option(name, i)));
+
+        // Years on offer: 5 back to 3 ahead, stretched if the arrows go past either end
+        function fillCalendarYears() {
+            const first = Math.min(now.getFullYear() - 5, calendarViewYear);
+            const last = Math.max(now.getFullYear() + 3, calendarViewYear);
+            calYearSelect.innerHTML = '';
+            for (let y = first; y <= last; y++) calYearSelect.add(new Option(y, y));
+            calYearSelect.value = calendarViewYear;
+        }
+
         async function renderCalendar() {
             const grid = document.getElementById('calendar-grid');
-            const monthLabel = document.getElementById('cal-month-label');
+            const viewYear = calendarViewYear, viewMonth = calendarViewMonth;
 
-            const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-            monthLabel.textContent = `${monthNames[calendarViewMonth]} ${calendarViewYear}`;
+            calMonthSelect.value = calendarViewMonth;
+            fillCalendarYears();
+            const today = new Date();
+            const onThisMonth = viewYear === today.getFullYear() && viewMonth === today.getMonth();
+            calTodayBtn.style.visibility = onThisMonth ? 'hidden' : 'visible';
 
             const firstOfMonth = new Date(calendarViewYear, calendarViewMonth, 1);
             const daysInMonth = new Date(calendarViewYear, calendarViewMonth + 1, 0).getDate();
@@ -2207,6 +2253,8 @@
                 supabaseClient.from('blocked_periods').select('day, period')
                     .gte('day', monthStart).lte('day', monthEnd)
             ]);
+            // Another month was picked while this one was loading: leave the grid to that one
+            if (viewYear !== calendarViewYear || viewMonth !== calendarViewMonth) return;
 
             const bookedDates = new Set((apptRes.data || []).map(a => a.appointment_date));
             blockedDaysSet = new Set((blockedRes.data || []).map(b => b.day));
@@ -2264,6 +2312,23 @@
         document.getElementById('cal-next').addEventListener('click', () => {
             calendarViewMonth++;
             if (calendarViewMonth > 11) { calendarViewMonth = 0; calendarViewYear++; }
+            renderCalendar();
+        });
+
+        calMonthSelect.addEventListener('change', () => {
+            calendarViewMonth = Number(calMonthSelect.value);
+            renderCalendar();
+        });
+
+        calYearSelect.addEventListener('change', () => {
+            calendarViewYear = Number(calYearSelect.value);
+            renderCalendar();
+        });
+
+        calTodayBtn.addEventListener('click', () => {
+            const today = new Date();
+            calendarViewYear = today.getFullYear();
+            calendarViewMonth = today.getMonth();
             renderCalendar();
         });
 
