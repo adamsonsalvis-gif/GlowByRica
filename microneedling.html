@@ -459,10 +459,22 @@
         #prevBtn { left: 5%; transform: translateY(-50%); }
         #nextBtn { left: 95%; transform: translateX(-100%) translateY(-50%); }
 
-        .carousel-btn:hover {
-            background: #C9A463;
-            color: #fff;
-            border-color: #C9A463;
+        @media (hover: hover) and (pointer: fine) {
+            .carousel-btn:hover {
+                background: #C9A463;
+                color: #fff;
+                border-color: #C9A463;
+            }
+        }
+
+        /* Phones: a tapped arrow is gold only while the cards slide, then goes back
+           (is-pressed is set and cleared in script.js). A plain :hover stays stuck after a tap. */
+        @media (hover: none), (pointer: coarse) {
+            .carousel-btn.is-pressed {
+                background: #C9A463;
+                color: #fff;
+                border-color: #C9A463;
+            }
         }
 
         /* Dots */

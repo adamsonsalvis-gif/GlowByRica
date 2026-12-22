@@ -289,3 +289,14 @@ if (contactForm) {
     });
 }
 
+
+// Carousel arrows: on phones a tapped arrow turns gold while the cards slide, then goes back
+// (the look itself is .carousel-btn.is-pressed in each page's styles)
+document.querySelectorAll('.carousel-btn').forEach(btn => {
+    let timer;
+    btn.addEventListener('click', () => {
+        btn.classList.add('is-pressed');
+        clearTimeout(timer);
+        timer = setTimeout(() => btn.classList.remove('is-pressed'), 500); // the slide takes 0.5s
+    });
+});

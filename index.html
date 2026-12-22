@@ -1308,6 +1308,15 @@
             .hero-logo { height: 300px !important; }
             /* shorter hero on phones, so the headline sits closer under the logo */
             .hero { min-height: 390px; }
+            /* and a cloud of its own: the page's clouds are at their faintest up here, which left the
+               logo looking bare. Overlapping soft patches, all faded out before the gold line. */
+            .hero {
+                background-image:
+                    radial-gradient(ellipse 34% 26% at 46% 24%, rgba(255,255,253,0.75) 0%, rgba(255,255,253,0.35) 50%, rgba(255,255,253,0) 100%),
+                    radial-gradient(ellipse 62% 40% at 92% 36%, rgba(230,205,184,0.55) 0%, rgba(230,205,184,0.32) 38%, rgba(230,205,184,0.09) 72%, rgba(230,205,184,0) 100%),
+                    radial-gradient(ellipse 52% 30% at 64% 56%, rgba(236,212,197,0.5) 0%, rgba(236,212,197,0.28) 40%, rgba(236,212,197,0.08) 72%, rgba(236,212,197,0) 100%),
+                    radial-gradient(ellipse 58% 34% at 8% 62%, rgba(232,209,190,0.5) 0%, rgba(232,209,190,0.28) 40%, rgba(232,209,190,0.08) 72%, rgba(232,209,190,0) 100%);
+            }
         }
 
         /* A quick, gentle fade-in whenever a page opens.
