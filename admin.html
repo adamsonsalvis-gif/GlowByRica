@@ -317,20 +317,65 @@
             margin-bottom: 0.6rem;
         }
 
-        .cal-pick { display: flex; gap: 0.5rem; }
+        /* Month and year in one dropdown: years down the left, months on the right */
+        .cal-pick { position: relative; }
 
-        .cal-pick select {
+        .calendar-nav .cal-pick-btn {
+            width: auto;
+            height: auto;
+            min-width: 190px;
+            padding: 0.4rem 0.9rem;
             font-family: "Cinzel", serif;
             font-size: 1rem;
             color: #3A0D0D;
-            background: #FAF3EB;
-            border: 1px solid rgba(58,13,13,0.1);
-            border-radius: 8px;
-            padding: 0.35rem 0.5rem;
-            cursor: pointer;
         }
 
-        .cal-pick select:focus-visible { outline: 2px solid #C9A463; outline-offset: 1px; }
+        .cal-pick-btn i { font-size: 0.7rem; margin-left: 0.4rem; color: #C9A463; transition: transform 0.2s ease; }
+        .cal-pick-btn[aria-expanded="true"] i { transform: rotate(180deg); }
+
+        .cal-drop {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            width: 290px;
+            display: grid;
+            grid-template-columns: 84px 1fr;
+            gap: 0.6rem;
+            padding: 0.7rem;
+            background: #fff;
+            border: 1px solid rgba(201,164,99,0.5);
+            border-radius: 12px;
+            box-shadow: 0 12px 30px rgba(58,13,13,0.18);
+        }
+
+        .cal-drop[hidden] { display: none; }
+
+        .cal-years {
+            position: relative;
+            height: 236px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            border-right: 1px solid rgba(58,13,13,0.08);
+            padding-right: 0.4rem;
+        }
+
+        .cal-months { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+
+        .calendar-nav .cal-drop button {
+            width: 100%;
+            height: 36px;
+            border: none;
+            background: transparent;
+            font: inherit;
+            font-size: 0.85rem;
+            color: #3A0D0D;
+        }
+
+        .calendar-nav .cal-drop button:hover { background: rgba(201,164,99,0.25); }
+        .calendar-nav .cal-drop button.chosen { background: #6B1D1D; color: #FAF3EB; }
+        .cal-pick button:focus-visible { outline: 2px solid #C9A463; outline-offset: 1px; }
 
         /* Hidden (but still holding its space, so the grid doesn't jump) on the current month */
         .cal-today {
@@ -1467,9 +1512,12 @@
                         <div class="calendar-card">
                             <div class="calendar-nav">
                                 <button id="cal-prev" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
-                                <div class="cal-pick">
-                                    <select id="cal-month" aria-label="Month"></select>
-                                    <select id="cal-year" aria-label="Year"></select>
+                                <div class="cal-pick" id="cal-pick">
+                                    <button type="button" class="cal-pick-btn" id="cal-pick-btn" aria-expanded="false" aria-controls="cal-drop"><span id="cal-pick-label"></span><i class="fa-solid fa-chevron-down"></i></button>
+                                    <div class="cal-drop" id="cal-drop" hidden>
+                                        <div class="cal-years" id="cal-years"></div>
+                                        <div class="cal-months" id="cal-months"></div>
+                                    </div>
                                 </div>
                                 <button id="cal-next" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button>
                             </div>
@@ -2212,28 +2260,47 @@
         let calendarViewYear = now.getFullYear();
         let calendarViewMonth = now.getMonth(); // 0-indexed
 
-        const calMonthSelect = document.getElementById('cal-month');
-        const calYearSelect = document.getElementById('cal-year');
+        const calPick = document.getElementById('cal-pick');
+        const calPickBtn = document.getElementById('cal-pick-btn');
+        const calDrop = document.getElementById('cal-drop');
+        const calYearsEl = document.getElementById('cal-years');
+        const calMonthsEl = document.getElementById('cal-months');
         const calTodayBtn = document.getElementById('cal-today');
+        const CAL_FIRST_YEAR = 1960;
 
-        ['January','February','March','April','May','June','July','August','September','October','November','December']
-            .forEach((name, i) => calMonthSelect.add(new Option(name, i)));
+        const calMonthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+        calMonthsEl.innerHTML = calMonthNames.map((name, i) => `<button type="button" data-month="${i}">${name}</button>`).join('');
 
-        // Years on offer: 5 back to 3 ahead, stretched if the arrows go past either end
-        function fillCalendarYears() {
-            const first = Math.min(now.getFullYear() - 5, calendarViewYear);
+        // Button text, plus the year and month highlighted in the dropdown.
+        // Years run from 1960 to 3 ahead, stretched if the arrows go past either end.
+        function updateMonthPicker() {
+            document.getElementById('cal-pick-label').textContent = `${calMonthNames[calendarViewMonth]} ${calendarViewYear}`;
+            const first = Math.min(CAL_FIRST_YEAR, calendarViewYear);
             const last = Math.max(now.getFullYear() + 3, calendarViewYear);
-            calYearSelect.innerHTML = '';
-            for (let y = first; y <= last; y++) calYearSelect.add(new Option(y, y));
-            calYearSelect.value = calendarViewYear;
+            if (calYearsEl.children.length !== last - first + 1) {
+                calYearsEl.innerHTML = '';
+                for (let y = first; y <= last; y++) {
+                    calYearsEl.insertAdjacentHTML('beforeend', `<button type="button" data-year="${y}">${y}</button>`);
+                }
+            }
+            calYearsEl.querySelectorAll('button').forEach(b => b.classList.toggle('chosen', Number(b.dataset.year) === calendarViewYear));
+            calMonthsEl.querySelectorAll('button').forEach(b => b.classList.toggle('chosen', Number(b.dataset.month) === calendarViewMonth));
+        }
+
+        function toggleMonthPicker(open) {
+            calDrop.hidden = !open;
+            calPickBtn.setAttribute('aria-expanded', String(open));
+            if (open) { // bring the current year to the middle of the list
+                const chosen = calYearsEl.querySelector('.chosen');
+                if (chosen) calYearsEl.scrollTop = chosen.offsetTop - (calYearsEl.clientHeight - chosen.offsetHeight) / 2;
+            }
         }
 
         async function renderCalendar() {
             const grid = document.getElementById('calendar-grid');
             const viewYear = calendarViewYear, viewMonth = calendarViewMonth;
 
-            calMonthSelect.value = calendarViewMonth;
-            fillCalendarYears();
+            updateMonthPicker();
             const today = new Date();
             const onThisMonth = viewYear === today.getFullYear() && viewMonth === today.getMonth();
             calTodayBtn.style.visibility = onThisMonth ? 'hidden' : 'visible';
@@ -2315,14 +2382,30 @@
             renderCalendar();
         });
 
-        calMonthSelect.addEventListener('change', () => {
-            calendarViewMonth = Number(calMonthSelect.value);
+        calPickBtn.addEventListener('click', () => toggleMonthPicker(calDrop.hidden));
+
+        // Picking a year keeps the dropdown open for the month; picking a month closes it
+        calYearsEl.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-year]');
+            if (!btn) return;
+            calendarViewYear = Number(btn.dataset.year);
             renderCalendar();
         });
 
-        calYearSelect.addEventListener('change', () => {
-            calendarViewYear = Number(calYearSelect.value);
+        calMonthsEl.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-month]');
+            if (!btn) return;
+            calendarViewMonth = Number(btn.dataset.month);
+            toggleMonthPicker(false);
             renderCalendar();
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!calDrop.hidden && !calPick.contains(e.target)) toggleMonthPicker(false);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !calDrop.hidden) { toggleMonthPicker(false); calPickBtn.focus(); }
         });
 
         calTodayBtn.addEventListener('click', () => {
