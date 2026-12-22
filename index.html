@@ -723,6 +723,20 @@
             }
         }
 
+        /* Phones: a quick press instead - the button dips and darkens the moment it is tapped, and
+           stays that way until the next page opens (is-pressed is set by the script after Services) */
+        @media (hover: none), (pointer: coarse) {
+            .service-button { transition: background-color 0.1s ease, border-color 0.1s ease, transform 0.1s ease, box-shadow 0.1s ease; }
+
+            .service-button:active,
+            .service-button.is-pressed {
+                background-color: #3A0D0D;
+                border-color: #3A0D0D;
+                transform: scale(0.95);
+                box-shadow: 0 1px 6px rgba(58,13,13,0.35);
+            }
+        }
+
         /* About */
         .about {
             position: relative;
@@ -1902,6 +1916,18 @@
             </div>
         </div>
     </section>
+    <script>
+    // "Learn More" on phones: keep the pressed look (see .is-pressed) until the next page opens
+    (function () {
+        var buttons = document.querySelectorAll('.service-button');
+        function release() { buttons.forEach(function (b) { b.classList.remove('is-pressed'); }); }
+        buttons.forEach(function (b) {
+            b.addEventListener('touchstart', function () {}, { passive: true }); // iPhones only show :active with this
+            b.addEventListener('click', function () { b.classList.add('is-pressed'); });
+        });
+        window.addEventListener('pageshow', release); // coming back with the back button
+    })();
+    </script>
 
     <!-- About -->
     <section id="about" class="about">
