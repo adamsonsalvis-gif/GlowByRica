@@ -4417,10 +4417,15 @@ document.getElementById('client-aftercare-btn').addEventListener('click', () => 
             loadClientIndex().then(renderSuggestions);
         });
 
+        // The open client's date of birth as the forms write it (DD/MM/YYYY), or empty
+        function dobForForm() {
+            return currentClientDob ? currentClientDob.split('-').reverse().join('/') : '';
+        }
+
         document.getElementById('client-attach-medical').addEventListener('click', () => {
             openConsentForm('medical', {
                 patient_name: currentClientName,
-                dob: currentClientDob ? currentClientDob.split('-').reverse().join('/') : '', // from their profile, as DD/MM/YYYY
+                dob: dobForForm(),
                 form_date: new Date().toLocaleDateString('en-GB')
             }, 'clients');
         });
@@ -4433,7 +4438,7 @@ document.getElementById('client-aftercare-btn').addEventListener('click', () => 
         });
 
         document.getElementById('client-new-consent').addEventListener('click', () => {
-            chooserPrefill = { patient_name: currentClientName };
+            chooserPrefill = { patient_name: currentClientName, dob: dobForForm() };
             chooserReturn = 'clients';
             consentModal.classList.add('active');
         });
