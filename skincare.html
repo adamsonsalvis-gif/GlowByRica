@@ -24,6 +24,7 @@
     <link rel="icon" type="image/jpeg" href="images/GLOW2.jpg">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;500;600;700&family=Cinzel:wght@400;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="background.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         /* No blue tap flash or click outline on buttons; keyboard focus still shows an outline */
@@ -32,25 +33,9 @@
 
         body {
             font-family: 'Poppins', sans-serif;
-            background-color: #FAF3EB;
             color: #3A0D0D;
             line-height: 1.6;
             position: relative;
-        }
-
-        /* Rica's leaflet marble, anchored to the page (same recipe as index) */
-        body::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            z-index: -1;
-            pointer-events: none;
-            background: url('images/marble.jpg') top center / 100% auto repeat-y;
-            filter: sepia(0.25) brightness(0.97);
-        }
-
-        @media (max-width: 900px) {
-            body::before { background-size: 260% auto; }
         }
 
         h1, h2, h3, h4 { font-family: 'Poppins', sans-serif; }
@@ -146,7 +131,6 @@
 
         /* Page Hero */
         .page-hero {
-            background: linear-gradient(135deg, rgba(250,243,235,0.5) 0%, rgba(233,211,194,0.5) 100%);
             padding: 3rem 2rem;
             text-align: center;
             position: relative;
@@ -544,9 +528,7 @@
            Opacity only: a transform on <body> would make every fixed element (menu bar,
            intro curtain, scroll-to-top button) position itself against the whole page
            instead of the screen while it runs. "backwards" (not "both") so nothing is
-           left applied to the page once the fade has finished.
-           Do NOT also give <html> a background colour: that stops the page colour being
-           painted behind everything and it then covers the marble (body::before, z-index -1). */
+           left applied to the page once the fade has finished. */
 
         @keyframes pageFadeIn {
             from { opacity: 0; }

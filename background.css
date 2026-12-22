@@ -1,0 +1,27 @@
+/* The page background, shared by every public page: Rica's cream (#FAF6F1) with soft clouds
+   of slightly lighter and darker shades running into each other.
+
+   images/clouds.webp is a seamless tile (its top edge continues its bottom edge), so it
+   repeats down a page of any length without a join.
+
+   Don't give <html> a background colour: the page colour would then be painted on top of
+   the clouds and hide them. */
+
+body {
+    position: relative;
+    background-color: #FAF6F1;
+}
+
+body::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url('images/clouds.webp') top center / 100% auto repeat-y;
+}
+
+/* Phones and tablets: enlarged, so the clouds stay big and soft on a narrow screen */
+@media (max-width: 900px) {
+    body::before { background-size: 230% auto; }
+}

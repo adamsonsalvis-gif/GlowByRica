@@ -3,6 +3,7 @@
 <head>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;500;600;700&family=Cinzel:wght@400;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="background.css">
     <link rel="stylesheet" href="contact-form.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -46,25 +47,9 @@
 
         body {
             font-family: 'Poppins', sans-serif;
-            background-color: #FAF3EB;
             color: #3A0D0D;
             line-height: 1.6;
             position: relative;
-        }
-
-        /* Rica's leaflet marble, anchored to the page so it scrolls with
-           the content: full-width, repeating down the document. */
-        body::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            z-index: -1;
-            pointer-events: none;
-            background: url('images/marble.jpg') top center / 100% auto repeat-y;
-            /* sepia warms the cool marble into the cream palette. No
-               contrast: on a near-white image it clips the pale veins
-               to pure white and erases the texture. */
-            filter: sepia(0.25) brightness(0.97);
         }
 
         /* Anchor targets stop below the sticky header instead of under it */
@@ -252,8 +237,8 @@
         .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
         /* ---------- Intro (first visit reveal) ----------
-           The logo sits large in the middle of a marble screen, then glides
-           into its own place in the hero while the marble fades away. */
+           The logo sits large in the middle of a plain cream screen, then glides
+           into its own place in the hero while the cream fades away. */
         .intro-curtain {
             position: fixed;
             inset: 0;
@@ -266,9 +251,7 @@
         .intro-bg {
             position: absolute;
             inset: 0;
-            background: #FAF6F1 url('images/marble.jpg') center center / cover no-repeat;
-            /* about half of the page's warming, so it leans towards the page colour but stays light */
-            filter: sepia(0.13) brightness(0.985);
+            background: #FAF6F1; /* same as the page background */
             transition: opacity 1s ease 0.15s;
         }
 
@@ -313,9 +296,6 @@
 
         /* Hero */
         .hero {
-            /* Translucent so the fixed smoke layer ghosts through while
-               keeping the same warm colours */
-            background: linear-gradient(135deg, rgba(250,243,235,0.5) 0%, rgba(233,211,194,0.5) 100%);
             /* Top padding gives the logo's hover zoom room to grow without
                nearly touching the header edge. */
             padding: 1.75rem 2rem 0;
@@ -639,15 +619,18 @@
             transition: background 0.4s ease, backdrop-filter 0.4s ease;
         }
 
-        .service-card:hover .frosted-panel {
-            background: rgba(255,255,255,0.82);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-        }
+        /* Mouse only: on a phone a tap would trigger these just as the next page opens */
+        @media (hover: hover) and (pointer: fine) {
+            .service-card:hover .frosted-panel {
+                background: rgba(255,255,255,0.82);
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+            }
 
-        .service-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 30px rgba(58,13,13,0.12);
+            .service-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 30px rgba(58,13,13,0.12);
+            }
         }
 
         .service-icon {
@@ -675,8 +658,10 @@
             transition: background 0.4s ease;
         }
 
-        .service-card:hover .service-card-content {
-            background: rgba(255,255,255,0.85);
+        @media (hover: hover) and (pointer: fine) {
+            .service-card:hover .service-card-content {
+                background: rgba(255,255,255,0.85);
+            }
         }
 
         .service-card h3 {
@@ -725,22 +710,39 @@
             transform: skewX(-20deg);
         }
 
-        .service-button:hover::before { animation: sparkle-shine 0.65s ease; }
+        /* Mouse only: phones keep the plain burgundy button when tapped */
+        @media (hover: hover) and (pointer: fine) {
+            .service-button:hover::before { animation: sparkle-shine 0.65s ease; }
 
-        .service-button:hover {
-            background-color: #C9A463;
-            color: #3A0D0D;
-            border-color: #C9A463;
-            box-shadow: 0 6px 20px rgba(201,164,99,0.4);
-            transform: translateY(-2px);
+            .service-button:hover {
+                background-color: #C9A463;
+                color: #3A0D0D;
+                border-color: #C9A463;
+                box-shadow: 0 6px 20px rgba(201,164,99,0.4);
+                transform: translateY(-2px);
+            }
         }
 
         /* About */
         .about {
-            background-color: rgba(233,211,194,0.5);
+            position: relative;
             padding: 2rem 2rem 0;
             margin: 1rem 0;
             overflow: hidden;
+        }
+
+        /* Computers: Rica's photo is cut at the waist, so it stands on the same gold hairline as
+           the hero instead of ending in mid-air (phones have the badges under it) */
+        @media (min-width: 901px) {
+            .about::after {
+                content: '';
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: 2px;
+                background: linear-gradient(90deg, transparent 0, #C9A463 30%, #C9A463 70%, transparent 100%);
+            }
         }
 
         .about-inner {
@@ -834,11 +836,11 @@
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 2rem;
             margin-top: 2rem;
-            counter-reset: benefit;
         }
 
         .benefit-item {
-            background: linear-gradient(145deg, #fff 0%, #FAF3EB 100%);
+            /* the background's beige-blush rising from the bottom and fading out into white */
+            background: linear-gradient(to top, #F5E8DE 0%, #F9F0E9 22%, #FDF9F6 48%, #fff 75%);
             padding: 2rem 1.5rem;
             border-radius: 16px;
             border-top: 3px solid #C9A463;
@@ -848,20 +850,6 @@
             text-align: center;
             position: relative;
             overflow: hidden;
-            counter-increment: benefit;
-        }
-
-        .benefit-item::before {
-            content: counter(benefit, decimal-leading-zero);
-            position: absolute;
-            bottom: -10px;
-            right: 8px;
-            font-size: 4.5rem;
-            font-family: 'Noto Serif', serif;
-            font-weight: 700;
-            color: rgba(201,164,99,0.12);
-            line-height: 1;
-            pointer-events: none;
         }
 
         .benefit-item::after {
@@ -1145,8 +1133,8 @@
                 transform: translateX(-50%) !important;
                 width: 80% !important;
                 text-align: left !important;
-                font-size: min(1.55rem, 6.3vw) !important;
-                white-space: normal !important;
+                font-size: min(1.55rem, 5.4vw) !important;
+                white-space: nowrap !important; /* a second line would run into the logo */
                 z-index: 2;
                 margin: 0 !important;
             }
@@ -1167,10 +1155,6 @@
             }
 
             .mobile-logo { display: none !important; }
-
-            /* Oversize the marble on narrow screens so it repeats far
-               less often -- the joins were faintly visible on phones */
-            body::before { background-size: 260% auto; }
 
             .header-container { justify-content: space-between; }
 
@@ -1316,9 +1300,7 @@
            Opacity only: a transform on <body> would make every fixed element (menu bar,
            intro curtain, scroll-to-top button) position itself against the whole page
            instead of the screen while it runs. "backwards" (not "both") so nothing is
-           left applied to the page once the fade has finished.
-           Do NOT also give <html> a background colour: that stops the page colour being
-           painted behind everything and it then covers the marble (body::before, z-index -1). */
+           left applied to the page once the fade has finished. */
 
         @keyframes pageFadeIn {
             from { opacity: 0; }
@@ -1489,6 +1471,10 @@
                 transition: -webkit-mask-size 0.28s ease, mask-size 0.28s ease, -webkit-mask-position 0.28s ease, mask-position 0.28s ease;
             }
 
+            /* No animation until the bar has been measured (class added by the script after the header):
+               otherwise it loads too tall and visibly shrinks to size. */
+            header:not(.bar-ready)::before { transition: none; }
+
             header:has(.has-dropdown:hover)::before,
             header:has(.has-dropdown.open)::before {
                 -webkit-mask-position:
@@ -1537,6 +1523,11 @@
             .dropdown-menu {
                 display: block;
                 visibility: hidden;
+                /* a little left of centre under "Services" (the header shape measures this box, so it follows) */
+                left: calc(50% - 38px);
+                right: auto;
+                transform: translateX(-50%);
+                text-align: right;
                 -webkit-clip-path: inset(0 0 100% 0);
                 clip-path: inset(0 0 100% 0);
                 transition: -webkit-clip-path 0.28s ease, clip-path 0.28s ease, visibility 0s linear 0.28s;
@@ -1837,7 +1828,15 @@
         measure();
         window.addEventListener('resize', measure);
         window.addEventListener('load', measure);
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+        // Only let the bar animate once its final size has been painted
+        function ready() {
+            measure();
+            requestAnimationFrame(function () {
+                requestAnimationFrame(function () { h.classList.add('bar-ready'); });
+            });
+        }
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(ready);
+        else ready();
     })();
     </script>
 
