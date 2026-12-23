@@ -10,6 +10,7 @@
     <!-- Fetched immediately rather than waiting for CSS to discover it, so the
          intro splash is ready before the curtain is shown -->
     <link rel="preload" as="image" href="images/GLOW.png">
+    <link rel="preload" as="image" href="images/intro-marble.webp">
     <title>Aesthetics Derby | Dermal Fillers &amp; Facial Lines Treatment | Glow By Rica</title>
     <meta name="description" content="Nurse-led aesthetics clinic in Derby city centre. Dermal fillers and facial lines treatment from a registered nurse. Free consultations available.">
     <link rel="canonical" href="https://www.glowbyrica.com/">
@@ -237,8 +238,8 @@
         .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
         /* ---------- Intro (first visit reveal) ----------
-           The logo sits large in the middle of a plain cream screen, then glides
-           into its own place in the hero while the cream fades away. */
+           The logo sits large in the middle of a marble screen, then glides
+           into its own place in the hero while the marble fades away. */
         .intro-curtain {
             position: fixed;
             inset: 0;
@@ -251,7 +252,8 @@
         .intro-bg {
             position: absolute;
             inset: 0;
-            background: #FAF6F1; /* same as the page background */
+            /* intro-splash.jpg with its logo taken out (the moving logo is a separate image) */
+            background: #FAF7F2 url('images/intro-marble.webp') center / cover no-repeat;
             transition: opacity 1s ease 0.15s;
         }
 
